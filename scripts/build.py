@@ -9,6 +9,7 @@ Además de los dos README, rellena el bloque de contacto de JOIN.md y UNETE.md (
 Solo biblioteca estándar. Edita DATOS y vuelve a ejecutar; no edites los README a mano.
 Imágenes (ya ligeras; este script no las genera): iconos de herramientas en assets/icons/<id>.png|svg
 (64 px, se muestran a 28), iconos de estado y categoría en assets/icons/*.svg y el botón de correo assets/email.svg.
+Los botones «Únete» / «Join» (assets/join-es.svg y assets/join-en.svg) sí los genera este script, de la misma tabla de textos.
 """
 import re
 import struct
@@ -283,14 +284,53 @@ STATS = [
      L(es="Lenguajes más usados por filonux", en="filonux's most used languages")),
 ]
 
-CONTACT = L(es="Abierto a roles como `AI Product Engineer`, `Founding AI Engineer` y afines — impacto social de la tecnología, construcción de producto o interacción humano-IA — además de colaboraciones.\n\n**Busco aliados para mi futura startup** de privacidad, seguridad, IA, automatización y herramientas. Si entiendes mi trabajo y las ideas que hay detrás de mis proyectos, escríbeme por correo o por Session: de tú a tú, sin CV ni formularios, hablamos. El porqué, en [Únete](./UNETE.md).",
-      en="Open to roles like `AI Product Engineer`, `Founding AI Engineer`, and similar — tech's social impact, product building, or human-AI interaction — plus collabs.\n\n**I'm looking for allies for my future startup** in privacy, security, AI, automation, and tools. If you understand my work and the ideas behind my projects, write to me by email or Session: one-on-one, no CVs, no forms, we just talk. The why, in [Join](./JOIN.md).")
+CONTACT = L(es="Abierto a roles como `AI Product Engineer`, `Founding AI Engineer` y afines — impacto social de la tecnología, construcción de producto o interacción humano-IA — además de colaboraciones.\n\n**Busco aliados para mi futura startup** de privacidad, seguridad, IA, automatización y herramientas. Si entiendes mi trabajo y las ideas que hay detrás de mis proyectos, escríbeme por correo o por Session: de tú a tú, sin CV ni formularios, hablamos.",
+      en="Open to roles like `AI Product Engineer`, `Founding AI Engineer`, and similar — tech's social impact, product building, or human-AI interaction — plus collabs.\n\n**I'm looking for allies for my future startup** in privacy, security, AI, automation, and tools. If you understand my work and the ideas behind my projects, write to me by email or Session: one-on-one, no CVs, no forms, we just talk.")
 
 TAGS = "`AI Tools` · `Local AI` · `MCP` · `Automation`"
 
 EMAIL_ADDR = "filonux@proton.me"
 # Botón de 222×44 px (44 px de alto para pulsarlo bien en móvil); el alt es la dirección, para lectores de pantalla.
 EMAIL = f'<a href="mailto:{EMAIL_ADDR}">{img("./assets/email.svg", EMAIL_ADDR, width=222, height=44)}</a>'
+
+# Botón secundario «Únete» / «Join», junto al del correo (que sigue siendo el principal: solo este lleva el haz ámbar).
+# Mismo alto (44 px) y misma construcción que email.svg, pero sin animación y con el borde más suave. Lo genera main().
+JOIN_TEXT = L(es=("Únete", "el porqué"), en=("Join", "the why"))
+JOIN_H = 44
+_MONO = "ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace"
+
+
+def join_size(lang):
+    """(ancho, alto) del botón: 17 px de margen, texto monoespaciado a 14 px (8,4 px por carácter), 14 de hueco, flecha de 14 y 16 de margen."""
+    verb, why = JOIN_TEXT[lang]
+    return round(17 + (len(verb) + 2 + len(why)) * 8.4 + 14 + 14 + 16), JOIN_H
+
+
+def join_svg(lang):
+    verb, why = JOIN_TEXT[lang]
+    w, h = join_size(lang)
+    tw = (len(verb) + 2 + len(why)) * 8.4
+    r, cy, ax = 10, h / 2, w - 16 - 14
+    v, rest, alt = escape(verb, quote=True), escape(": " + why, quote=True), escape(f"{verb}: {why}", quote=True)
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{_MONO}" role="img" aria-labelledby="title">
+  <title id="title">{alt}</title>
+  <!-- Botón secundario: mismo borde verde y tipografía que email.svg pero más suave y sin haz ámbar, para que el correo siga siendo
+       el principal. El verbo va en verde y negrita; el resto, en gris; la flecha ámbar es la del sobre y la del corazón. -->
+  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="{r}" ry="{r}" fill="#0d1117"/>
+  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="{r}" ry="{r}" fill="#7ee787" fill-opacity="0.06"/>
+  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="{r}" ry="{r}" fill="none" stroke="#7ee787" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="17" y="{cy + 5:g}" font-size="14" textLength="{tw:g}" lengthAdjust="spacing"><tspan fill="#7ee787" font-weight="700">{v}</tspan><tspan fill="#8b949e">{rest}</tspan></text>
+  <g transform="translate({ax:g} {cy:g})" fill="none" stroke="#e3b341" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 0H12M7.5 -4.5L12 0L7.5 4.5"/>
+  </g>
+</svg>
+'''
+
+
+def join_button(lang):
+    w, h = join_size(lang)
+    verb, why = JOIN_TEXT[lang]
+    return f'<a href="./{PAGES[lang]}">{img(f"./assets/join-{lang}.svg", f"{verb}: {why}", width=w, height=h)}</a>'
 
 # Session ID: 66 caracteres hexadecimales, empieza por 05. Vacío = no se publica Session en ninguna página.
 SESSION_ID = "05a6d7103c5f6214527ca7538c4b5d3f878651112afac165a992775c360fcbf353"
@@ -363,7 +403,9 @@ def render(lang):
         d = donate.render(lang, marked=True, width=BANNER_WIDTH)
         if d:
             b.append(d)
-    b += [h2("contact"), t(CONTACT), TAGS, EMAIL]
+    # Correo (principal) y Únete/Join (secundario) en la misma línea; en un móvil estrecho el segundo baja debajo. El hueco es un
+    # espacio en N (&ensp;) y no &nbsp;: este último impediría que los dos botones se separaran en dos líneas y desbordaría.
+    b += [h2("contact"), t(CONTACT), TAGS, f"{EMAIL}&ensp;&ensp;{join_button(lang)}"]
     if session_block(lang):
         b.append(session_block(lang))
     b.append(PROMPT)
@@ -389,6 +431,8 @@ def main():
     for lang, name in FILES.items():
         (ROOT / name).write_text(render(lang), encoding="utf-8")
         print("escrito", name)
+        (ROOT / "assets" / f"join-{lang}.svg").write_text(join_svg(lang), encoding="utf-8")
+        print("escrito", f"assets/join-{lang}.svg")
         fill_page(lang)
 
 

@@ -120,12 +120,12 @@ Y ahora quiero dar un paso más: voy a **fundar una startup** en torno a la priv
 <div align="center">
 
 <details>
-<summary><img src="./assets/donate-es.svg" width="222" height="44" align="absmiddle" alt="Apoyar mi trabajo"></summary>
+<summary><img src="./assets/donate-es.svg" width="264" height="52" align="absmiddle" alt="Apoyar mi trabajo"></summary>
 
 <br>
 
 <!-- donate:btc -->
-`[BTC]` **Bitcoin** · red Bitcoin
+`[BTC]` **Bitcoin** · red Bitcoin<br><sub>Envía solo BTC por la red Bitcoin.</sub>
 
 ```
 bc1qz8ryn3ag46hjg2yl7np57n2eqvk90ftv0smfue
@@ -133,10 +133,10 @@ bc1qz8ryn3ag46hjg2yl7np57n2eqvk90ftv0smfue
 
 <p align="center"><img src="./assets/qr/btc.svg" alt="QR de Bitcoin"></p>
 
-<sub>Envía solo BTC por la red Bitcoin.</sub>
+<br>
 
 <!-- donate:usdt -->
-`[USDT]` **Tether** · red Ethereum (ERC-20)
+`[USDT]` **Tether** · red Ethereum (ERC-20)<br><sub>Envía solo USDT por la red Ethereum (ERC-20); por otra red podrían perderse los fondos.</sub>
 
 ```
 0x7fc5FB3e9Bcd0775317CD140bB50ad5CDBedA1D0
@@ -144,7 +144,7 @@ bc1qz8ryn3ag46hjg2yl7np57n2eqvk90ftv0smfue
 
 <p align="center"><img src="./assets/qr/usdt.svg" alt="QR de Tether"></p>
 
-<sub>Envía solo USDT por la red Ethereum (ERC-20); por otra red podrían perderse los fondos.</sub>
+<br>
 
 <sub>Las donaciones son voluntarias y no reembolsables.<br>¿Quieres destinarlas a un proyecto concreto? Escríbeme a `filonux@proton.me` con el nombre del proyecto y el hash de la transacción (opcional).</sub>
 
@@ -157,11 +157,11 @@ bc1qz8ryn3ag46hjg2yl7np57n2eqvk90ftv0smfue
 
 Abierto a roles como `AI Product Engineer`, `Founding AI Engineer` y afines — impacto social de la tecnología, construcción de producto o interacción humano-IA — además de colaboraciones.
 
-**Busco aliados para mi futura startup** de privacidad, seguridad, IA, automatización y herramientas. Si entiendes mi trabajo y las ideas que hay detrás de mis proyectos, escríbeme por correo o por Session: de tú a tú, sin CV ni formularios, hablamos. El porqué, en [Únete](./UNETE.md).
+**Busco aliados para mi futura startup** de privacidad, seguridad, IA, automatización y herramientas. Si entiendes mi trabajo y las ideas que hay detrás de mis proyectos, escríbeme por correo o por Session: de tú a tú, sin CV ni formularios, hablamos.
 
 `AI Tools` · `Local AI` · `MCP` · `Automation`
 
-<a href="mailto:filonux@proton.me"><img src="./assets/email.svg" width="222" height="44" alt="filonux@proton.me"></a>
+<a href="mailto:filonux@proton.me"><img src="./assets/email.svg" width="222" height="44" alt="filonux@proton.me"></a>&ensp;&ensp;<a href="./UNETE.md"><img src="./assets/join-es.svg" width="195" height="44" alt="Únete: el porqué"></a>
 
 **Session** — mensajería cifrada de extremo a extremo, sin número de teléfono:
 

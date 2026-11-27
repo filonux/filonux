@@ -120,12 +120,12 @@ And now, the next step: I'm going to **found a startup** around privacy, securit
 <div align="center">
 
 <details>
-<summary><img src="./assets/donate-en.svg" width="222" height="44" align="absmiddle" alt="Support my work"></summary>
+<summary><img src="./assets/donate-en.svg" width="264" height="52" align="absmiddle" alt="Support my work"></summary>
 
 <br>
 
 <!-- donate:btc -->
-`[BTC]` **Bitcoin** · Bitcoin network
+`[BTC]` **Bitcoin** · Bitcoin network<br><sub>Send only BTC on the Bitcoin network.</sub>
 
 ```
 bc1qz8ryn3ag46hjg2yl7np57n2eqvk90ftv0smfue
@@ -133,10 +133,10 @@ bc1qz8ryn3ag46hjg2yl7np57n2eqvk90ftv0smfue
 
 <p align="center"><img src="./assets/qr/btc.svg" alt="Bitcoin QR code"></p>
 
-<sub>Send only BTC on the Bitcoin network.</sub>
+<br>
 
 <!-- donate:usdt -->
-`[USDT]` **Tether** · Ethereum network (ERC-20)
+`[USDT]` **Tether** · Ethereum network (ERC-20)<br><sub>Send only USDT on the Ethereum network (ERC-20); other networks could lose the funds.</sub>
 
 ```
 0x7fc5FB3e9Bcd0775317CD140bB50ad5CDBedA1D0
@@ -144,7 +144,7 @@ bc1qz8ryn3ag46hjg2yl7np57n2eqvk90ftv0smfue
 
 <p align="center"><img src="./assets/qr/usdt.svg" alt="Tether QR code"></p>
 
-<sub>Send only USDT on the Ethereum network (ERC-20); other networks could lose the funds.</sub>
+<br>
 
 <sub>Donations are voluntary and non-refundable.<br>Want it to go to a specific project? Email `filonux@proton.me` with the project name and the transaction hash (optional).</sub>
 
@@ -157,11 +157,11 @@ bc1qz8ryn3ag46hjg2yl7np57n2eqvk90ftv0smfue
 
 Open to roles like `AI Product Engineer`, `Founding AI Engineer`, and similar — tech's social impact, product building, or human-AI interaction — plus collabs.
 
-**I'm looking for allies for my future startup** in privacy, security, AI, automation, and tools. If you understand my work and the ideas behind my projects, write to me by email or Session: one-on-one, no CVs, no forms, we just talk. The why, in [Join](./JOIN.md).
+**I'm looking for allies for my future startup** in privacy, security, AI, automation, and tools. If you understand my work and the ideas behind my projects, write to me by email or Session: one-on-one, no CVs, no forms, we just talk.
 
 `AI Tools` · `Local AI` · `MCP` · `Automation`
 
-<a href="mailto:filonux@proton.me"><img src="./assets/email.svg" width="222" height="44" alt="filonux@proton.me"></a>
+<a href="mailto:filonux@proton.me"><img src="./assets/email.svg" width="222" height="44" alt="filonux@proton.me"></a>&ensp;&ensp;<a href="./JOIN.md"><img src="./assets/join-en.svg" width="170" height="44" alt="Join: the why"></a>
 
 **Session** — end-to-end encrypted messenger, no phone number:
 

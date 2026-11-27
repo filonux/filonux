@@ -30,6 +30,7 @@ import argparse
 import configparser
 import hashlib
 import html
+import math
 import re
 import sys
 import textwrap
@@ -103,8 +104,12 @@ QR_ALT = L(es="QR de {name}", en="{name} QR code")
 CARD_USER = "filonux@nix"   # el prompt del banner. Su carpeta sale de CMD (./donar.sh → ~/donar · ./donate.sh → ~/donate)
 CARD_COLS = 45              # caracteres por línea tras «# »: caben en los 440 px de la tarjeta a 14 px
 CARD_WIDTH = 480            # ancho por defecto de la tarjeta; `sync` lo lee del banner del README para igualar la escala
-BUTTON_W = 222              # como assets/email.svg
+BUTTON_W = 264              # botón dividido: ancho total (cabe con el triángulo nativo en un móvil de 320 px)
+BUTTON_H = 52               # alto: dos líneas de texto a la izquierda y el chevrón a la derecha
+CHEV_W = 52                 # ancho de la zona del chevrón, separada del texto por una línea
 QR_SCALE = 0.75             # tamaño del QR respecto a su viewBox: 1 = el de diseño, 0.75 = un 25 % menos
+
+COIN_SEP = "\n<br>\n\n"      # aire entre una moneda y la siguiente (y antes del pie): un <hr> de GitHub es una barra de 4 px, demasiado pesada
 
 START, END = "<!-- donate:start -->", "<!-- donate:end -->"
 LANGS = ("es", "en")
@@ -330,14 +335,14 @@ def fingerprint(addr):
 # ── RENDER ────────────────────────────────────────────────────────────────────
 
 def _coin_block(c, addr, lang, qr_src):
-    """Una moneda: etiqueta `[BTC]`, dirección sola en su bloque de código (GitHub añade el botón de copiar) y su QR
-    (`qr_src` es la ruta de la imagen). La marca <!-- donate:btc --> es invisible: solo sirve a `verify`."""
-    title = f"`[{c['ticker']}]` **{c['name']}** · {c['network'][lang]}"
+    """Una moneda: etiqueta `[BTC]` con su aviso de red justo debajo (lo primero que se lee, antes de copiar nada),
+    la dirección sola en su bloque de código (GitHub añade el botón de copiar) y su QR (`qr_src` es la ruta de la
+    imagen). La marca <!-- donate:btc --> es invisible: solo sirve a `verify`."""
+    title = f"`[{c['ticker']}]` **{c['name']}** · {c['network'][lang]}<br><sub>{c['warn'][lang]}</sub>"
     alt = html.escape(QR_ALT[lang].format(name=c["name"]), quote=True)
     # Sin width/height: el tamaño lo fija el propio SVG (QR_SCALE), así cada módulo mide siempre lo mismo y se sigue escaneando
     return "\n".join([f"<!-- donate:{c['key']} -->", title, "", "```", addr, "```", "",
-                      f'<p align="center"><img src="{qr_src.format(key=c["key"])}" alt="{alt}"></p>', "",
-                      f"<sub>{c['warn'][lang]}</sub>", ""])
+                      f'<p align="center"><img src="{qr_src.format(key=c["key"])}" alt="{alt}"></p>', ""])
 
 
 def _head(lang):
@@ -355,15 +360,15 @@ def _render_section(lang, coins, repo, width=None):
     «esta herramienta») y la carpeta de las imágenes. Ningún bloque enlaza a otra página: cada README se basta solo."""
     img = REPO_IMG if repo else PROFILE_IMG
     intro, earmark = (INTRO_REPO, EARMARK_REPO) if repo else (INTRO, EARMARK)
-    blocks = "\n".join(_coin_block(c, a, lang, img["qr"]) for c, a in coins)
+    blocks = COIN_SEP.join(_coin_block(c, a, lang, img["qr"]) for c, a in coins)
     card = (f'<p align="center"><img src="{img["card"].format(lang=lang)}" width="{width or CARD_WIDTH}" '
             f'alt="{html.escape(intro[lang], quote=True)}"></p>')
     # align="absmiddle": el triángulo del <summary> queda a la altura del centro del botón, no de su base
-    button = (f'<img src="{img["button"].format(lang=lang)}" width="{BUTTON_W}" height="44" align="absmiddle" '
+    button = (f'<img src="{img["button"].format(lang=lang)}" width="{BUTTON_W}" height="{BUTTON_H}" align="absmiddle" '
               f'alt="{html.escape(BUTTON_TEXT[lang], quote=True)}">')
     email = f"`{EMAIL_ADDR}`"
     foot = f"<sub>{TERMS[lang]}<br>{earmark[lang].format(email=email)}</sub>\n"
-    return "\n\n".join([_head(lang), card, f'<div align="center">\n\n{_details(button, blocks + chr(10) + foot)}\n\n</div>'])
+    return "\n\n".join([_head(lang), card, f'<div align="center">\n\n{_details(button, blocks + COIN_SEP + foot)}\n\n</div>'])
 
 
 def render(lang, repo=False, marked=False, width=None):
@@ -441,55 +446,90 @@ _BG, _BAR, _LINE, _GREEN, _AMBER, _AMBER_HI, _TEXT, _MUTED = ("#0d1117", "#161b2
                                                               "#f2cc60", "#c9d1d9", "#8b949e")
 
 
-def button_svg(text):
-    """Botón 222×44 con la construcción de assets/email.svg (borde verde + haz ámbar que rodea el borde) y, tras el
-    texto, el cursor de bloque del banner."""
-    cw = 9  # monoespaciada a 15 px; textLength fija el ancho real aunque cambie la fuente
+def button_svg(text, tickers=()):
+    """Botón dividido de BUTTON_W×BUTTON_H con la construcción de assets/email.svg (borde verde + haz ámbar que rodea el
+    borde). A la izquierda, el corazón, `text` y, debajo, las monedas que se aceptan (`tickers`, p. ej. [BTC] [USDT]);
+    a la derecha, separado por una línea, un chevrón ámbar grande: el triángulo nativo de <details> es diminuto y
+    GitHub no deja cambiarlo (quita style y class), así que la señal de «esto se despliega» va dentro de la imagen.
+    El chevrón se mueve unas pocas veces y descansa; el cursor de bloque del banner acompaña a las monedas."""
+    cw, tcw = 9, 6.6   # monoespaciada: avance a 15 px (título) y a 11 px (monedas); textLength fija el ancho real
+    zone = BUTTON_W - CHEV_W   # x de la línea que separa el texto del chevrón
+    tx = 43                    # el corazón ocupa de x=16 a x=32; 11 px de hueco, como en email.svg
+    limit = zone - 12          # el texto acaba al menos 12 px antes de la línea
     width = len(text) * cw
-    total = 16 + 11 + width + 4 + 9  # corazón + hueco + texto + hueco + cursor
-    if total > BUTTON_W - 24:
-        raise SystemExit(f"donate.py: «{text}» no cabe en un botón de {BUTTON_W} px (máx. {(BUTTON_W - 24 - 40) // cw} caracteres).")
-    x0 = (BUTTON_W - total) / 2
-    hx, tx = x0 - 2, x0 + 27  # el corazón ocupa de x=2 a x=18 dentro de su caja de 20
-    cx = tx + width + 4
+    if tx + width > limit:
+        raise SystemExit(f"donate.py: «{text}» no cabe en el botón (máx. {int((limit - tx) // cw)} caracteres).")
+    tick = [f"[{k}]" for k in tickers]
+    tw = len(" ".join(tick)) * tcw
+    if tick and tx + tw + 5 + 6 > limit:
+        raise SystemExit(f"donate.py: no caben {len(tick)} monedas en la línea del botón (máx. {int((limit - tx - 11) // tcw)} caracteres).")
     t = html.escape(text, quote=True)
-    beam = 'class="beam" x="1" y="1" width="220" height="42" rx="10" ry="10"'
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{BUTTON_W}" height="44" viewBox="0 0 {BUTTON_W} 44" font-family="{_MONO}" role="img" aria-labelledby="title">
+    # perímetro del borde (rect de 262×50 con r=10): cada dasharray suma justo eso para que el bucle no dé saltos
+    r, w, h = 10, BUTTON_W - 2, BUTTON_H - 2
+    per = 2 * (w - 2 * r) + 2 * (h - 2 * r) + 2 * math.pi * r
+    secs = per / 63.35   # misma velocidad que email.svg (506.83 px en 8 s)
+    beam = f'class="beam" x="1" y="1" width="{w}" height="{h}" rx="{r}" ry="{r}"'
+    cy = BUTTON_H / 2
+    if tick:
+        ty, my = 23, 40
+        monedas = "".join(f'<tspan fill="{_MUTED}">[</tspan><tspan fill="{_AMBER}">{html.escape(k[1:-1])}</tspan><tspan fill="{_MUTED}">]</tspan>'
+                          + (" " if i < len(tick) - 1 else "") for i, k in enumerate(tick))
+        sub = (f'\n  <text x="{tx}" y="{my}" font-size="11" textLength="{tw:g}" lengthAdjust="spacing">{monedas}</text>'
+               f'\n  <rect class="cursor" x="{tx + tw + 5:g}" y="{my - 9}" width="6" height="10" fill="{_GREEN}" shape-rendering="crispEdges"/>')
+    else:
+        ty, sub = 31, ""
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{BUTTON_W}" height="{BUTTON_H}" viewBox="0 0 {BUTTON_W} {BUTTON_H}" font-family="{_MONO}" role="img" aria-labelledby="title">
   <title id="title">{t}</title>
-  <!-- Mismo haz de luz que email.svg: una vuelta cada 8 s solo con stroke-dashoffset (sin JS).
-       Perímetro del borde = 2×200 + 2×22 + 2×π×10 = 506.83; cada dasharray suma justo eso para que el bucle no dé saltos.
-       El cursor parpadea como el del banner. Con prefers-reduced-motion se oculta el haz y el cursor queda fijo. -->
+  <!-- Mismo haz de luz que email.svg: una vuelta cada {secs:.1f} s solo con stroke-dashoffset (sin JS), a su misma velocidad.
+       Perímetro del borde = 2×{w - 2 * r} + 2×{h - 2 * r} + 2×π×{r} = {per:.2f}; cada dasharray suma justo eso para que el bucle no dé saltos.
+       El chevrón baja y sube tres veces al principio de cada ciclo de 7 s y descansa el resto (un SVG dentro de <img> no sabe
+       cuándo se ve, así que repite despacio para que el gesto llegue también a quien baja hasta aquí más tarde).
+       El cursor parpadea como el del banner. Con prefers-reduced-motion se oculta el haz y todo queda fijo. -->
   <style>
-    .beam {{ animation: orbit 8s linear infinite }}
-    @keyframes orbit {{ to {{ stroke-dashoffset: -506.83 }} }}
+    .beam {{ animation: orbit {secs:.1f}s linear infinite }}
+    @keyframes orbit {{ to {{ stroke-dashoffset: -{per:.2f} }} }}
     .cursor {{ animation: blink 1.1s step-end infinite }}
     @keyframes blink {{ 50% {{ opacity: 0 }} }}
-    @media (prefers-reduced-motion: reduce) {{ .beam {{ display: none }} .cursor {{ animation: none }} }}
+    .chev {{ animation: nudge 7s ease-in-out 0.8s infinite }}
+    @keyframes nudge {{ 0%, 26%, 100% {{ transform: translateY(0) }} 4%, 13%, 22% {{ transform: translateY(4px) }} 8.5%, 17.5% {{ transform: translateY(0) }} }}
+    @media (prefers-reduced-motion: reduce) {{ .beam {{ display: none }} .cursor, .chev {{ animation: none }} }}
   </style>
   <defs>
     <clipPath id="edge">
-      <rect x="0.25" y="0.25" width="221.5" height="43.5" rx="10.75" ry="10.75"/>
+      <rect x="0.25" y="0.25" width="{BUTTON_W - 0.5:g}" height="{BUTTON_H - 0.5:g}" rx="{r + 0.75:g}" ry="{r + 0.75:g}"/>
     </clipPath>
     <filter id="bloom" x="-10%" y="-60%" width="120%" height="220%">
       <feGaussianBlur stdDeviation="2"/>
     </filter>
   </defs>
-  <rect x="1" y="1" width="220" height="42" rx="10" ry="10" fill="{_BG}" stroke="{_GREEN}" stroke-opacity="0.6" stroke-width="1.5"/>
+  <rect x="1" y="1" width="{w}" height="{h}" rx="{r}" ry="{r}" fill="{_BG}"/>
+  <g clip-path="url(#edge)">
+    <rect x="{zone}" y="0" width="{CHEV_W}" height="{BUTTON_H}" fill="{_BAR}"/>
+    <line x1="{zone}" y1="0" x2="{zone}" y2="{BUTTON_H}" stroke="{_GREEN}" stroke-opacity="0.3" stroke-width="1"/>
+  </g>
+  <rect x="1" y="1" width="{w}" height="{h}" rx="{r}" ry="{r}" fill="none" stroke="{_GREEN}" stroke-opacity="0.6" stroke-width="1.5"/>
   <g clip-path="url(#edge)">
     <g fill="none" stroke="{_AMBER}" stroke-width="4" filter="url(#bloom)">
-      <rect {beam} stroke-opacity="0.2" stroke-dasharray="120 386.83"/>
-      <rect {beam} stroke-opacity="0.26" stroke-dasharray="0 60 60 386.83"/>
-      <rect {beam} stroke-opacity="0.42" stroke-dasharray="0 96 24 386.83"/>
+      <rect {beam} stroke-opacity="0.2" stroke-dasharray="120 {per - 120:.2f}"/>
+      <rect {beam} stroke-opacity="0.26" stroke-dasharray="0 60 60 {per - 120:.2f}"/>
+      <rect {beam} stroke-opacity="0.42" stroke-dasharray="0 96 24 {per - 120:.2f}"/>
     </g>
   </g>
-  <rect {beam} fill="none" stroke="{_AMBER_HI}" stroke-width="1.5" stroke-dasharray="0 96 24 386.83"/>
-  <g transform="translate({hx:g} 12.9)" fill="none" stroke="{_AMBER}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <rect {beam} fill="none" stroke="{_AMBER_HI}" stroke-width="1.5" stroke-dasharray="0 96 24 {per - 120:.2f}"/>
+  <g transform="translate(14 {cy - 9.1:g})" fill="none" stroke="{_AMBER}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
     <path d="M10 16.2C10 16.2 2 11.4 2 6.2C2 3.8 3.9 2 6.1 2C7.7 2 9.2 2.9 10 4.3C10.8 2.9 12.3 2 13.9 2C16.1 2 18 3.8 18 6.2C18 11.4 10 16.2 10 16.2Z"/>
   </g>
-  <text x="{tx:g}" y="27" font-size="15" fill="{_GREEN}" textLength="{width}" lengthAdjust="spacing">{t}</text>
-  <rect class="cursor" x="{cx:g}" y="14.5" width="9" height="16" fill="{_GREEN}" shape-rendering="crispEdges"/>
+  <text x="{tx}" y="{ty}" font-size="15" fill="{_GREEN}" textLength="{width}" lengthAdjust="spacing">{t}</text>{sub}
+  <g transform="translate({zone + CHEV_W / 2:g} {cy - 2:g})" fill="none" stroke="{_AMBER}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path class="chev" d="M-9 -4.5L0 4.5L9 -4.5"/>
+  </g>
 </svg>
 '''
+
+
+def donate_button(lang):
+    """El botón de `lang` tal como se publica: con las monedas que haya en direcciones.ini (es lo que dice su segunda línea)."""
+    return button_svg(BUTTON_TEXT[lang], [c["ticker"] for c, _ in general_addresses()])
 
 
 def card_svg(lang, intro=None):
@@ -647,7 +687,7 @@ def cmd_assets(_):
     out = ROOT / "assets"
     out.mkdir(parents=True, exist_ok=True)
     for lang in LANGS:
-        for name, svg in ((f"donate-{lang}.svg", button_svg(BUTTON_TEXT[lang])), (f"donate-card-{lang}.svg", card_svg(lang))):
+        for name, svg in ((f"donate-{lang}.svg", donate_button(lang)), (f"donate-card-{lang}.svg", card_svg(lang))):
             (out / name).write_text(svg, encoding="utf-8")
             print("escrito", (out / name).relative_to(ROOT))
     return 0
@@ -690,7 +730,7 @@ def kit_files(with_qr=True):
     files = {}
     for lang in LANGS:
         files[f"bloque-{lang}.md"] = render(lang, repo=True, marked=True) + "\n"
-        files[f"{KIT_ASSETS}/button-{lang}.svg"] = button_svg(BUTTON_TEXT[lang])
+        files[f"{KIT_ASSETS}/button-{lang}.svg"] = donate_button(lang)
         files[f"{KIT_ASSETS}/card-{lang}.svg"] = card_svg(lang, INTRO_REPO[lang])
     if with_qr:
         for c, a in general_addresses():
@@ -862,7 +902,7 @@ def _verify_kit_like(assets, docs, expected, name, rep, fix):
             continue
         _verify_block(f.name, block, assets, re.compile(rf'src="\./{re.escape(KIT_ASSETS)}/([\w-]+)\.svg"'),
                       expected, name, rep, fix)
-        for stem, want in ((f"button-{lang}", button_svg(BUTTON_TEXT[lang])), (f"card-{lang}", card_svg(lang, INTRO_REPO[lang]))):
+        for stem, want in ((f"button-{lang}", donate_button(lang)), (f"card-{lang}", card_svg(lang, INTRO_REPO[lang]))):
             if _read(assets / f"{stem}.svg") not in (None, want):   # si falta, ya lo dijo _verify_block
                 rep.err(f"{KIT_ASSETS}/{stem}.svg está desfasado respecto a los textos del script. Ejecuta `{fix}`")
 

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="195" height="44" viewBox="0 0 195 44" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" role="img" aria-labelledby="title">
+  <title id="title">Únete: el porqué</title>
+  <!-- Botón secundario: mismo borde verde y tipografía que email.svg pero más suave y sin haz ámbar, para que el correo siga siendo
+       el principal. El verbo va en verde y negrita; el resto, en gris; la flecha ámbar es la del sobre y la del corazón. -->
+  <rect x="1" y="1" width="193" height="42" rx="10" ry="10" fill="#0d1117"/>
+  <rect x="1" y="1" width="193" height="42" rx="10" ry="10" fill="#7ee787" fill-opacity="0.06"/>
+  <rect x="1" y="1" width="193" height="42" rx="10" ry="10" fill="none" stroke="#7ee787" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="17" y="27" font-size="14" textLength="134.4" lengthAdjust="spacing"><tspan fill="#7ee787" font-weight="700">Únete</tspan><tspan fill="#8b949e">: el porqué</tspan></text>
+  <g transform="translate(165 22)" fill="none" stroke="#e3b341" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 0H12M7.5 -4.5L12 0L7.5 4.5"/>
+  </g>
+</svg>

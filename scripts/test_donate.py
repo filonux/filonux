@@ -250,11 +250,87 @@ class Render(unittest.TestCase):
     def test_las_imagenes_del_perfil_son_las_que_genera_el_script(self):
         # si cambias un texto o el diseño y no ejecutas `sync --write`, el SVG publicado queda viejo
         for lang in d.LANGS:
-            for name, svg in ((f"donate-{lang}.svg", d.button_svg(d.BUTTON_TEXT[lang])), (f"donate-card-{lang}.svg", d.card_svg(lang))):
+            for name, svg in ((f"donate-{lang}.svg", d.donate_button(lang)), (f"donate-card-{lang}.svg", d.card_svg(lang))):
                 f = d.ROOT / "assets" / name
                 if not f.is_file():
                     self.skipTest(f"falta assets/{name}")
                 self.assertEqual(f.read_text(encoding="utf-8"), svg, f"assets/{name} está desfasado: python3 scripts/donate.py sync --write")
+
+    def test_el_boton_es_dividido_y_lleva_las_monedas_configuradas(self):
+        import re
+        for lang in d.LANGS:
+            svg = d.donate_button(lang)
+            self.assertIn(f'width="{d.BUTTON_W}" height="{d.BUTTON_H}" viewBox="0 0 {d.BUTTON_W} {d.BUTTON_H}"', svg)
+            self.assertIn(f">{html.escape(d.BUTTON_TEXT[lang])}<", svg)
+            # las monedas salen de las direcciones configuradas, en el orden de COINS, y solo ellas
+            tickers = re.findall(r'<tspan fill="#e3b341">([A-Z]+)</tspan>', svg)
+            self.assertEqual(tickers, ["BTC", "USDT"])
+            self.assertIn(f'x1="{d.BUTTON_W - d.CHEV_W}"', svg)          # la línea que separa el chevrón
+            self.assertIn('class="chev"', svg)
+            self.assertIn("prefers-reduced-motion", svg)
+            self.assertRegex(svg, r"@media \(prefers-reduced-motion: reduce\)[^\n]*\.chev")
+            self.assertNotIn("<script", svg)
+            self.assertNotIn("<image", svg)
+            self.assertNotIn("href=", svg)                               # un SVG dentro de <img> no puede enlazar ni cargar nada
+
+    def test_el_boton_cambia_si_cambian_las_monedas(self):
+        d.ADDRESSES.pop("usdt")
+        self.assertNotIn("USDT", d.donate_button("es"))
+        self.assertIn("BTC", d.donate_button("es"))
+        d.ADDRESSES.clear()
+        d.ADDRESSES.update(usdt=ETH_MIXED[0])
+        self.assertNotIn("BTC", d.donate_button("es"))
+
+    def test_el_haz_del_boton_da_la_vuelta_sin_saltos(self):
+        import math
+        import re
+        svg = d.button_svg("Apoyar", ["BTC"])
+        per = 2 * (d.BUTTON_W - 2 - 20) + 2 * (d.BUTTON_H - 2 - 20) + 2 * math.pi * 10
+        arrays = re.findall(r'stroke-dasharray="([^"]+)"', svg)
+        self.assertEqual(len(arrays), 4)
+        for arr in arrays:
+            self.assertAlmostEqual(sum(map(float, arr.split())), per, places=1, msg=arr)
+        self.assertIn(f"stroke-dashoffset: -{per:.2f}", svg)
+
+    def test_el_boton_sin_monedas_no_deja_una_linea_vacia(self):
+        svg = d.button_svg("Apoyar")
+        self.assertNotIn("<tspan", svg)
+        self.assertNotIn('class="cursor"', svg)
+        self.assertIn(">Apoyar<", svg)
+
+    def test_el_boton_rechaza_lo_que_no_cabe(self):
+        with self.assertRaises(SystemExit):
+            d.button_svg("x" * 40, ["BTC"])
+        with self.assertRaises(SystemExit):
+            d.button_svg("Apoyar", ["BTC", "USDT", "ETH", "XMR", "ZEC"])
+        for lang in d.LANGS:                                             # los dos textos reales caben
+            d.button_svg(d.BUTTON_TEXT[lang], ["BTC", "USDT"])
+
+    def test_el_summary_usa_las_medidas_del_boton(self):
+        for lang in d.LANGS:
+            for text in (d.render(lang), d.render(lang, repo=True)):
+                self.assertIn(f'width="{d.BUTTON_W}" height="{d.BUTTON_H}" align="absmiddle"', text)
+                self.assertEqual(text.count("<summary>"), 1)
+
+    def test_el_aviso_de_red_va_con_el_titulo_antes_de_la_direccion(self):
+        for lang in d.LANGS:
+            for text in (d.render(lang), d.render(lang, repo=True)):
+                for key, addr in (("btc", BTC_OK[0]), ("usdt", ETH_MIXED[0])):
+                    c = COIN[key]
+                    warn = f"<br><sub>{c['warn'][lang]}</sub>"
+                    self.assertIn(warn, text)
+                    self.assertLess(text.index(warn), text.index(addr), key)
+                    self.assertEqual(text.count(c["warn"][lang]), 1, key)   # ya no se repite debajo del QR
+                # verify sigue encontrando la dirección tras cada marca
+                self.assertEqual(d._block_addresses(text), {"btc": BTC_OK[0], "usdt": ETH_MIXED[0]})
+
+    def test_aire_entre_monedas_sin_barras_de_github(self):
+        for lang in d.LANGS:
+            text = d.render(lang)
+            self.assertIn(f"{d.COIN_SEP}<!-- donate:usdt -->", text)
+            self.assertNotIn("<hr", text)       # un <hr> de GitHub es una barra de 4 px
+            self.assertNotIn("---", text)
+            self.assertLess(text.index(d.COIN_SEP + "<sub>"), text.index(d.TERMS[lang]))   # aire antes del pie legal
 
     def test_sin_direcciones_no_genera_nada(self):
         d.ADDRESSES.clear()
@@ -368,6 +444,51 @@ class Perfil(unittest.TestCase):
                 text = page.read_text(encoding="utf-8")
                 want = build.PAGE_BLOCK.sub(lambda m: f"{m.group(1)}\n{build.page_contact(lang)}\n{m.group(2)}", text)
                 self.assertEqual(text, want, f"{page.name}: el bloque de contacto está desfasado: python3 scripts/build.py")
+
+    def _build(self):
+        try:
+            import build
+        except ImportError:
+            self.skipTest("falta scripts/build.py")
+        return build
+
+    def test_los_botones_de_unete_en_disco_son_los_que_genera_build_py(self):
+        import re
+        build = self._build()
+        for lang in build.FILES:
+            f = d.ROOT / "assets" / f"join-{lang}.svg"
+            self.assertTrue(f.is_file(), f"falta assets/join-{lang}.svg: python3 scripts/build.py")
+            svg = build.join_svg(lang)
+            self.assertEqual(f.read_text(encoding="utf-8"), svg, f"assets/join-{lang}.svg está desfasado: python3 scripts/build.py")
+            w, h = build.join_size(lang)
+            self.assertIn(f'width="{w}" height="{h}" viewBox="0 0 {w} {h}"', svg)
+            self.assertEqual(h, 44)                                   # mismo alto que el botón del correo
+            for word in build.JOIN_TEXT[lang]:
+                self.assertIn(word, svg)
+            self.assertNotIn("animation", svg)                        # el correo es el principal: solo él lleva el haz
+
+    def test_el_contacto_lleva_correo_y_unete_en_la_misma_linea(self):
+        import re
+        build = self._build()
+        for lang, name in build.FILES.items():
+            text = (d.ROOT / name).read_text(encoding="utf-8")
+            contact = text[text.index("./contact"):]
+            lines = [ln for ln in contact.split("\n") if "assets/email.svg" in ln]
+            self.assertEqual(len(lines), 1)
+            line = lines[0]
+            w, h = build.join_size(lang)
+            verb, why = build.JOIN_TEXT[lang]
+            self.assertIn(f'<a href="./{build.PAGES[lang]}"><img src="./assets/join-{lang}.svg" width="{w}" height="{h}" alt="{verb}: {why}"></a>', line)
+            self.assertLess(line.index("mailto:"), line.index(build.PAGES[lang]))   # el correo va primero
+            self.assertIn("&ensp;", line)
+            self.assertNotIn("&nbsp;", line)       # un nbsp entre imágenes impediría que el segundo baje en un móvil estrecho
+            self.assertNotIn(f"]({build.PAGES[lang].join(['./', ''])})", contact)      # la frase con enlace de texto ya no está duplicada
+
+    def test_el_resto_del_perfil_sigue_enlazando_a_la_pagina_unete(self):
+        build = self._build()
+        for lang, name in build.FILES.items():
+            text = (d.ROOT / name).read_text(encoding="utf-8")
+            self.assertIn(f"](./{build.PAGES[lang]})", text)          # el apartado «about» conserva su enlace
 
     def test_readme_qr_y_kit_coinciden_con_direcciones_ini(self):
         # verify incluye el kit de los repos (../DONACIONES-REPOS) si existe; si no, solo README y QR del perfil
@@ -529,6 +650,19 @@ class Kit(unittest.TestCase):
         self.assertEqual(self.repos()[0], 0)
         self.assertEqual(sorted(self.files()), self.NAMES)
         self.assertEqual(self.verify(), 0)
+
+    def test_el_boton_del_kit_es_el_nuevo_y_verify_detecta_uno_viejo(self):
+        self.repos()
+        for lang in d.LANGS:
+            f = self.out / "assets" / "donate" / f"button-{lang}.svg"
+            svg = f.read_text(encoding="utf-8")
+            self.assertEqual(svg, d.donate_button(lang))
+            self.assertIn("USDT", svg)
+            self.assertIn(f'width="{d.BUTTON_W}" height="{d.BUTTON_H}"', svg)
+        self.assertEqual(self.verify(), 0)
+        old = d.button_svg(d.BUTTON_TEXT["es"])                         # el botón sin la línea de monedas
+        (self.out / "assets" / "donate" / "button-es.svg").write_text(old, encoding="utf-8")
+        self.assertEqual(self.verify(), 1)
 
     def test_todas_las_imagenes_de_los_bloques_estan_en_el_kit(self):
         import re
