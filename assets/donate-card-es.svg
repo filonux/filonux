@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="440" height="153" viewBox="0 0 440 153" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" role="img" aria-labelledby="title">
-  <title id="title">Mis herramientas son gratuitas. Si te ahorran tiempo, puedes apoyarlas: es voluntario y no se espera nada a cambio.</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="321" viewBox="0 0 440 321" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" role="img" aria-labelledby="title">
+  <title id="title">Mis herramientas son gratuitas. Si te ahorran tiempo, puedes apoyarlas: es voluntario y no se espera nada a cambio. Apoyar los proyectos de 4 formas: 1. Dando tu estrella en GitHub. 2. Compartiendo la herramienta. 3. Enseñando a 1 persona a utilizar Linux. 4. Donación directa a un proyecto que te guste o simplemente para apoyar el trabajo que hago.</title>
   <!-- Misma carrocería que banner2.svg. Efecto de «impresión»: cada línea está tapada por un rectángulo del color del
        fondo que se encoge de derecha a izquierda en pasos de un carácter. El estado de reposo (transform=scale(0 1)) es
        el final, con todo a la vista, así que un visor que no anime también ve el texto completo. -->
@@ -11,15 +11,23 @@
     .r0 { animation: print 0.66s steps(47, end) 0.45s backwards }
     .r1 { animation: print 0.64s steps(46, end) 1.23s backwards }
     .r2 { animation: print 0.36s steps(26, end) 1.99s backwards }
-    .rp { animation: print 0.01s steps(1, end) 2.48s backwards }
+    .r3 { animation: print 0.01s steps(1, end) 2.48s backwards }
+    .r4 { animation: print 0.49s steps(35, end) 2.61s backwards }
+    .r5 { animation: print 0.49s steps(35, end) 3.22s backwards }
+    .r6 { animation: print 0.49s steps(35, end) 3.83s backwards }
+    .r7 { animation: print 0.64s steps(46, end) 4.44s backwards }
+    .r8 { animation: print 0.62s steps(44, end) 5.20s backwards }
+    .r9 { animation: print 0.57s steps(41, end) 5.94s backwards }
+    .r10 { animation: print 0.34s steps(24, end) 6.63s backwards }
+    .rp { animation: print 0.01s steps(1, end) 7.09s backwards }
     @media (prefers-reduced-motion: reduce) { .cursor { animation: none } .cv { display: none } }
   </style>
   <defs>
     <clipPath id="card">
-      <rect x="1" y="1" width="438" height="151" rx="14" ry="14"/>
+      <rect x="1" y="1" width="438" height="319" rx="14" ry="14"/>
     </clipPath>
   </defs>
-  <rect x="1" y="1" width="438" height="151" rx="14" ry="14" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <rect x="1" y="1" width="438" height="319" rx="14" ry="14" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
   <g clip-path="url(#card)">
     <rect x="0" y="0" width="440" height="32" fill="#161b22"/>
     <line x1="0" y1="32" x2="440" y2="32" stroke="#30363d" stroke-width="1"/>
@@ -29,14 +37,30 @@
   </g>
   <text x="220" y="20" font-size="12" fill="#8b949e" text-anchor="middle" textLength="144" lengthAdjust="spacing">filonux@nix: ~/donar</text>
   <g font-size="14" fill="#c9d1d9">
-    <text x="20" y="60" textLength="394.8" lengthAdjust="spacing"><tspan fill="#7ee787">#</tspan> Mis herramientas son gratuitas. Si te ahorran</text>
-    <text x="20" y="81" textLength="386.4" lengthAdjust="spacing"><tspan fill="#7ee787">#</tspan> tiempo, puedes apoyarlas: es voluntario y no</text>
-    <text x="20" y="102" textLength="218.4" lengthAdjust="spacing"><tspan fill="#7ee787">#</tspan> se espera nada a cambio.</text>
+    <text x="20" y="60" fill="#7ee787" textLength="8.4" lengthAdjust="spacing">#</text><text x="36.8" y="60" textLength="378" lengthAdjust="spacing">Mis herramientas son gratuitas. Si te ahorran</text>
+    <text x="20" y="81" fill="#7ee787" textLength="8.4" lengthAdjust="spacing">#</text><text x="36.8" y="81" textLength="369.6" lengthAdjust="spacing">tiempo, puedes apoyarlas: es voluntario y no</text>
+    <text x="20" y="102" fill="#7ee787" textLength="8.4" lengthAdjust="spacing">#</text><text x="36.8" y="102" textLength="201.6" lengthAdjust="spacing">se espera nada a cambio.</text>
+    <text x="20" y="123" fill="#7ee787" textLength="8.4" lengthAdjust="spacing">#</text>
+    <text x="20" y="144" fill="#7ee787" textLength="8.4" lengthAdjust="spacing">#</text><text x="36.8" y="144" textLength="277.2" lengthAdjust="spacing">Apoyar los proyectos de 4 formas:</text>
+    <text x="20" y="165" fill="#7ee787" textLength="8.4" lengthAdjust="spacing">#</text><text x="53.6" y="165" fill="#7ee787" textLength="16.8" lengthAdjust="spacing">1.</text><text x="78.8" y="165" textLength="235.2" lengthAdjust="spacing">Dando tu estrella en GitHub.</text>
+    <text x="20" y="186" fill="#7ee787" textLength="8.4" lengthAdjust="spacing">#</text><text x="53.6" y="186" fill="#7ee787" textLength="16.8" lengthAdjust="spacing">2.</text><text x="78.8" y="186" textLength="235.2" lengthAdjust="spacing">Compartiendo la herramienta.</text>
+    <text x="20" y="207" fill="#7ee787" textLength="8.4" lengthAdjust="spacing">#</text><text x="53.6" y="207" fill="#7ee787" textLength="16.8" lengthAdjust="spacing">3.</text><text x="78.8" y="207" textLength="327.6" lengthAdjust="spacing">Enseñando a 1 persona a utilizar Linux.</text>
+    <text x="20" y="228" fill="#7ee787" textLength="8.4" lengthAdjust="spacing">#</text><text x="53.6" y="228" fill="#7ee787" textLength="16.8" lengthAdjust="spacing">4.</text><text x="78.8" y="228" textLength="310.8" lengthAdjust="spacing">Donación directa a un proyecto que te</text>
+    <text x="20" y="249" fill="#7ee787" textLength="8.4" lengthAdjust="spacing">#</text><text x="78.8" y="249" textLength="285.6" lengthAdjust="spacing">guste o simplemente para apoyar el</text>
+    <text x="20" y="270" fill="#7ee787" textLength="8.4" lengthAdjust="spacing">#</text><text x="78.8" y="270" textLength="142.8" lengthAdjust="spacing">trabajo que hago.</text>
   </g>
-  <text x="20" y="129" font-size="14" fill="#7ee787" textLength="168" lengthAdjust="spacing">filonux@nix:~/donar$</text>
-  <rect class="cursor" x="196.4" y="117.5" width="10" height="15" fill="#7ee787" shape-rendering="crispEdges"/>
+  <text x="20" y="297" font-size="14" fill="#7ee787" textLength="168" lengthAdjust="spacing">filonux@nix:~/donar$</text>
+  <rect class="cursor" x="196.4" y="285.5" width="10" height="15" fill="#7ee787" shape-rendering="crispEdges"/>
   <rect class="cv r0" transform="scale(0 1)" x="19.5" y="46" width="395.8" height="19" fill="#0d1117"/>
   <rect class="cv r1" transform="scale(0 1)" x="19.5" y="67" width="387.4" height="19" fill="#0d1117"/>
   <rect class="cv r2" transform="scale(0 1)" x="19.5" y="88" width="219.4" height="19" fill="#0d1117"/>
-  <rect class="cv rp" transform="scale(0 1)" x="19.5" y="115" width="193.2" height="22" fill="#0d1117"/>
+  <rect class="cv r3" transform="scale(0 1)" x="19.5" y="109" width="9.4" height="19" fill="#0d1117"/>
+  <rect class="cv r4" transform="scale(0 1)" x="19.5" y="130" width="295" height="19" fill="#0d1117"/>
+  <rect class="cv r5" transform="scale(0 1)" x="19.5" y="151" width="295" height="19" fill="#0d1117"/>
+  <rect class="cv r6" transform="scale(0 1)" x="19.5" y="172" width="295" height="19" fill="#0d1117"/>
+  <rect class="cv r7" transform="scale(0 1)" x="19.5" y="193" width="387.4" height="19" fill="#0d1117"/>
+  <rect class="cv r8" transform="scale(0 1)" x="19.5" y="214" width="370.6" height="19" fill="#0d1117"/>
+  <rect class="cv r9" transform="scale(0 1)" x="19.5" y="235" width="345.4" height="19" fill="#0d1117"/>
+  <rect class="cv r10" transform="scale(0 1)" x="19.5" y="256" width="202.6" height="19" fill="#0d1117"/>
+  <rect class="cv rp" transform="scale(0 1)" x="19.5" y="283" width="193.2" height="22" fill="#0d1117"/>
 </svg>

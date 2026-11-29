@@ -2,7 +2,7 @@
 """Donaciones del perfil (ES/EN): Bitcoin y USDT en Ethereum, desde scripts/direcciones.ini.
 
     python3 scripts/donate.py check            # valida las direcciones
-    python3 scripts/donate.py sync [--write]    # check → botón, tarjeta y QR → README del perfil → verify (sin --write, simula)
+    python3 scripts/donate.py sync [--write]    # check → tarjeta y QR → README del perfil → verify (sin --write, simula)
     python3 scripts/donate.py verify [--out CARPETA] [--repo CARPETA ...]   # ¿README, QR, kit y repos coinciden con direcciones.ini?
     python3 scripts/donate.py repos [--write] [--out CARPETA]   # kit para los repos: carpeta de imágenes + bloques de texto
 
@@ -15,9 +15,9 @@ DIRECCIONES
   recuperación ni claves.
 
 REPOS DE TUS HERRAMIENTAS
-  Cada repo lleva su propia sección de donaciones (botón, direcciones y QR), sin redirigir al perfil. `repos --write`
+  Cada repo lleva su propia sección de donaciones (desplegable, direcciones y QR), sin redirigir al perfil. `repos --write`
   prepara, junto a la carpeta del perfil (no dentro), la carpeta DONACIONES-REPOS/ con:
-    assets/donate/   botón, tarjeta y QR (ES y EN): se sube a la carpeta assets/ de CADA repo
+    assets/donate/   tarjeta y QR (ES y EN): se sube a la carpeta assets/ de CADA repo
     bloque-es.md     texto para pegar al final de README.es.md
     bloque-en.md     texto para pegar al final de README.md
   Si el README ya lleva el bloque (cambio de dirección), sustitúyelo entero, marcas incluidas (<!-- donate:start/end -->).
@@ -30,7 +30,6 @@ import argparse
 import configparser
 import hashlib
 import html
-import math
 import re
 import sys
 import textwrap
@@ -92,7 +91,17 @@ INTRO = L(es="Mis herramientas son gratuitas. Si te ahorran tiempo, puedes apoya
           en="My tools are free. If they save you time, you can support them — it's voluntary and nothing is expected in return.")
 INTRO_REPO = L(es="Esta herramienta es gratuita. Si te ahorra tiempo, puedes apoyarla: es voluntario y no se espera nada a cambio.",
                en="This tool is free. If it saves you time, you can support it — it's voluntary and nothing is expected in return.")
-BUTTON_TEXT = L(es="Apoyar mi trabajo", en="Support my work")   # el mismo botón en el perfil y en los repos
+# Formas de apoyar, en la tarjeta (perfil y repos). El título cuenta los puntos solo: añade o quita uno de WAYS y se actualiza.
+WAYS_TITLE = L(es="Apoyar los proyectos de {n} formas:", en="Support the projects in {n} ways:")
+WAYS = [
+    L(es="Dando tu estrella en GitHub.", en="By giving a star on GitHub."),
+    L(es="Compartiendo la herramienta.", en="By sharing the tool."),
+    L(es="Enseñando a 1 persona a utilizar Linux.", en="By teaching 1 person how to use Linux."),
+    L(es="Donación directa a un proyecto que te guste o simplemente para apoyar el trabajo que hago.",
+      en="By donating directly to a project you like, or simply to support my work."),
+]
+BUTTON_TEXT = L(es="Apoyar mi trabajo", en="Support my work")   # texto del desplegable: el mismo en el perfil y en los repos
+HINT = L(es="Pulsa para ver las direcciones y los QR", en="Click to show the addresses and QR codes")
 TERMS = L(es="Las donaciones son voluntarias y no reembolsables.", en="Donations are voluntary and non-refundable.")
 EARMARK = L(es="¿Quieres destinarlas a un proyecto concreto? Escríbeme a {email} con el nombre del proyecto y el hash de la transacción (opcional).",
             en="Want it to go to a specific project? Email {email} with the project name and the transaction hash (optional).")
@@ -103,10 +112,8 @@ QR_ALT = L(es="QR de {name}", en="{name} QR code")
 # ── ASPECTO (los mismos valores que assets/banner2.svg y assets/email.svg del perfil) ───────────────────────────
 CARD_USER = "filonux@nix"   # el prompt del banner. Su carpeta sale de CMD (./donar.sh → ~/donar · ./donate.sh → ~/donate)
 CARD_COLS = 45              # caracteres por línea tras «# »: caben en los 440 px de la tarjeta a 14 px
+WAYS_NUM_COL, WAYS_TEXT_COL = 4, 7   # columnas (desde el «#») del número y del texto de cada punto de WAYS
 CARD_WIDTH = 480            # ancho por defecto de la tarjeta; `sync` lo lee del banner del README para igualar la escala
-BUTTON_W = 264              # botón dividido: ancho total (cabe con el triángulo nativo en un móvil de 320 px)
-BUTTON_H = 52               # alto: dos líneas de texto a la izquierda y el chevrón a la derecha
-CHEV_W = 52                 # ancho de la zona del chevrón, separada del texto por una línea
 QR_SCALE = 0.75             # tamaño del QR respecto a su viewBox: 1 = el de diseño, 0.75 = un 25 % menos
 
 COIN_SEP = "\n<br>\n\n"      # aire entre una moneda y la siguiente (y antes del pie): un <hr> de GitHub es una barra de 4 px, demasiado pesada
@@ -119,9 +126,8 @@ LANGS = ("es", "en")
 # assets/donate/ (la del kit), para no pisar nada de lo que el repo ya tenga en assets/.
 KIT_NAME = "DONACIONES-REPOS"   # carpeta del kit, junto a la del perfil
 KIT_ASSETS = "assets/donate"    # dentro del kit y dentro de cada repo
-PROFILE_IMG = {"button": "./assets/donate-{lang}.svg", "card": "./assets/donate-card-{lang}.svg", "qr": "./assets/qr/{key}.svg"}
-REPO_IMG = {"button": f"./{KIT_ASSETS}/button-{{lang}}.svg", "card": f"./{KIT_ASSETS}/card-{{lang}}.svg",
-            "qr": f"./{KIT_ASSETS}/{{key}}.svg"}
+PROFILE_IMG = {"card": "./assets/donate-card-{lang}.svg", "qr": "./assets/qr/{key}.svg"}
+REPO_IMG = {"card": f"./{KIT_ASSETS}/card-{{lang}}.svg", "qr": f"./{KIT_ASSETS}/{{key}}.svg"}
 
 
 # ── HASH: Keccak-256 ──────────────────────────────────────────────────────────
@@ -349,26 +355,32 @@ def _head(lang):
     return f"## `$ {CMD[lang]}`"
 
 
+def _summary(lang, coins):
+    """Texto del <summary>. Sin imágenes: GitHub envuelve cada <img> en un enlace, así que pulsar una imagen no despliega,
+    y el triángulo nativo de <details> es diminuto y no admite estilos. Con texto, toda la línea es el área de clic.
+    <kbd> da el aspecto de tecla (se adapta al tema claro/oscuro); las monedas salen de direcciones.ini."""
+    tickers = " ".join(f"<code>[{c['ticker']}]</code>" for c, _ in coins)
+    return (f"<kbd>&ensp;<strong>{html.escape(BUTTON_TEXT[lang])}</strong>&ensp;</kbd>&ensp;{tickers}"
+            f"<br><sub>{html.escape(HINT[lang])}</sub>")
+
+
 def _details(summary, body):
-    """Desplegable. El <br> tras el <summary> da aire entre el botón y la primera moneda (GitHub no deja margen)."""
+    """Desplegable. El <br> tras el <summary> da aire entre la cabecera y la primera moneda (GitHub no deja margen)."""
     return f"<details>\n<summary>{summary}</summary>\n\n<br>\n\n{body}\n</details>"
 
 
 def _render_section(lang, coins, repo, width=None):
-    """Sección de donaciones: tarjeta de terminal con la salida del comando del encabezado y, debajo, el botón que
-    despliega las direcciones con su QR. Perfil y repos tienen el mismo diseño; cambian el texto («mis herramientas» /
+    """Sección de donaciones: tarjeta de terminal con la salida del comando del encabezado y, debajo, el desplegable
+    con las direcciones y su QR. Perfil y repos tienen el mismo diseño; cambian el texto («mis herramientas» /
     «esta herramienta») y la carpeta de las imágenes. Ningún bloque enlaza a otra página: cada README se basta solo."""
     img = REPO_IMG if repo else PROFILE_IMG
     intro, earmark = (INTRO_REPO, EARMARK_REPO) if repo else (INTRO, EARMARK)
     blocks = COIN_SEP.join(_coin_block(c, a, lang, img["qr"]) for c, a in coins)
     card = (f'<p align="center"><img src="{img["card"].format(lang=lang)}" width="{width or CARD_WIDTH}" '
-            f'alt="{html.escape(intro[lang], quote=True)}"></p>')
-    # align="absmiddle": el triángulo del <summary> queda a la altura del centro del botón, no de su base
-    button = (f'<img src="{img["button"].format(lang=lang)}" width="{BUTTON_W}" height="{BUTTON_H}" align="absmiddle" '
-              f'alt="{html.escape(BUTTON_TEXT[lang], quote=True)}">')
+            f'alt="{html.escape(card_alt(lang, intro[lang]), quote=True)}"></p>')
     email = f"`{EMAIL_ADDR}`"
     foot = f"<sub>{TERMS[lang]}<br>{earmark[lang].format(email=email)}</sub>\n"
-    return "\n\n".join([_head(lang), card, f'<div align="center">\n\n{_details(button, blocks + COIN_SEP + foot)}\n\n</div>'])
+    return "\n\n".join([_head(lang), card, f'<div align="center">\n\n{_details(_summary(lang, coins), blocks + COIN_SEP + foot)}\n\n</div>'])
 
 
 def render(lang, repo=False, marked=False, width=None):
@@ -442,117 +454,60 @@ def inject_text(text, block):
 # direcciones escritas (salvo el QR, que lleva su huella): así hay un solo sitio donde cambiarlas.
 
 _MONO = "ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace"
-_BG, _BAR, _LINE, _GREEN, _AMBER, _AMBER_HI, _TEXT, _MUTED = ("#0d1117", "#161b22", "#30363d", "#7ee787", "#e3b341",
-                                                              "#f2cc60", "#c9d1d9", "#8b949e")
+_BG, _BAR, _LINE, _GREEN, _TEXT, _MUTED = "#0d1117", "#161b22", "#30363d", "#7ee787", "#c9d1d9", "#8b949e"
 
 
-def button_svg(text, tickers=()):
-    """Botón dividido de BUTTON_W×BUTTON_H con la construcción de assets/email.svg (borde verde + haz ámbar que rodea el
-    borde). A la izquierda, el corazón, `text` y, debajo, las monedas que se aceptan (`tickers`, p. ej. [BTC] [USDT]);
-    a la derecha, separado por una línea, un chevrón ámbar grande: el triángulo nativo de <details> es diminuto y
-    GitHub no deja cambiarlo (quita style y class), así que la señal de «esto se despliega» va dentro de la imagen.
-    El chevrón se mueve unas pocas veces y descansa; el cursor de bloque del banner acompaña a las monedas."""
-    cw, tcw = 9, 6.6   # monoespaciada: avance a 15 px (título) y a 11 px (monedas); textLength fija el ancho real
-    zone = BUTTON_W - CHEV_W   # x de la línea que separa el texto del chevrón
-    tx = 43                    # el corazón ocupa de x=16 a x=32; 11 px de hueco, como en email.svg
-    limit = zone - 12          # el texto acaba al menos 12 px antes de la línea
-    width = len(text) * cw
-    if tx + width > limit:
-        raise SystemExit(f"donate.py: «{text}» no cabe en el botón (máx. {int((limit - tx) // cw)} caracteres).")
-    tick = [f"[{k}]" for k in tickers]
-    tw = len(" ".join(tick)) * tcw
-    if tick and tx + tw + 5 + 6 > limit:
-        raise SystemExit(f"donate.py: no caben {len(tick)} monedas en la línea del botón (máx. {int((limit - tx - 11) // tcw)} caracteres).")
-    t = html.escape(text, quote=True)
-    # perímetro del borde (rect de 262×50 con r=10): cada dasharray suma justo eso para que el bucle no dé saltos
-    r, w, h = 10, BUTTON_W - 2, BUTTON_H - 2
-    per = 2 * (w - 2 * r) + 2 * (h - 2 * r) + 2 * math.pi * r
-    secs = per / 63.35   # misma velocidad que email.svg (506.83 px en 8 s)
-    beam = f'class="beam" x="1" y="1" width="{w}" height="{h}" rx="{r}" ry="{r}"'
-    cy = BUTTON_H / 2
-    if tick:
-        ty, my = 23, 40
-        monedas = "".join(f'<tspan fill="{_MUTED}">[</tspan><tspan fill="{_AMBER}">{html.escape(k[1:-1])}</tspan><tspan fill="{_MUTED}">]</tspan>'
-                          + (" " if i < len(tick) - 1 else "") for i, k in enumerate(tick))
-        sub = (f'\n  <text x="{tx}" y="{my}" font-size="11" textLength="{tw:g}" lengthAdjust="spacing">{monedas}</text>'
-               f'\n  <rect class="cursor" x="{tx + tw + 5:g}" y="{my - 9}" width="6" height="10" fill="{_GREEN}" shape-rendering="crispEdges"/>')
-    else:
-        ty, sub = 31, ""
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{BUTTON_W}" height="{BUTTON_H}" viewBox="0 0 {BUTTON_W} {BUTTON_H}" font-family="{_MONO}" role="img" aria-labelledby="title">
-  <title id="title">{t}</title>
-  <!-- Mismo haz de luz que email.svg: una vuelta cada {secs:.1f} s solo con stroke-dashoffset (sin JS), a su misma velocidad.
-       Perímetro del borde = 2×{w - 2 * r} + 2×{h - 2 * r} + 2×π×{r} = {per:.2f}; cada dasharray suma justo eso para que el bucle no dé saltos.
-       El chevrón baja y sube tres veces al principio de cada ciclo de 7 s y descansa el resto (un SVG dentro de <img> no sabe
-       cuándo se ve, así que repite despacio para que el gesto llegue también a quien baja hasta aquí más tarde).
-       El cursor parpadea como el del banner. Con prefers-reduced-motion se oculta el haz y todo queda fijo. -->
-  <style>
-    .beam {{ animation: orbit {secs:.1f}s linear infinite }}
-    @keyframes orbit {{ to {{ stroke-dashoffset: -{per:.2f} }} }}
-    .cursor {{ animation: blink 1.1s step-end infinite }}
-    @keyframes blink {{ 50% {{ opacity: 0 }} }}
-    .chev {{ animation: nudge 7s ease-in-out 0.8s infinite }}
-    @keyframes nudge {{ 0%, 26%, 100% {{ transform: translateY(0) }} 4%, 13%, 22% {{ transform: translateY(4px) }} 8.5%, 17.5% {{ transform: translateY(0) }} }}
-    @media (prefers-reduced-motion: reduce) {{ .beam {{ display: none }} .cursor, .chev {{ animation: none }} }}
-  </style>
-  <defs>
-    <clipPath id="edge">
-      <rect x="0.25" y="0.25" width="{BUTTON_W - 0.5:g}" height="{BUTTON_H - 0.5:g}" rx="{r + 0.75:g}" ry="{r + 0.75:g}"/>
-    </clipPath>
-    <filter id="bloom" x="-10%" y="-60%" width="120%" height="220%">
-      <feGaussianBlur stdDeviation="2"/>
-    </filter>
-  </defs>
-  <rect x="1" y="1" width="{w}" height="{h}" rx="{r}" ry="{r}" fill="{_BG}"/>
-  <g clip-path="url(#edge)">
-    <rect x="{zone}" y="0" width="{CHEV_W}" height="{BUTTON_H}" fill="{_BAR}"/>
-    <line x1="{zone}" y1="0" x2="{zone}" y2="{BUTTON_H}" stroke="{_GREEN}" stroke-opacity="0.3" stroke-width="1"/>
-  </g>
-  <rect x="1" y="1" width="{w}" height="{h}" rx="{r}" ry="{r}" fill="none" stroke="{_GREEN}" stroke-opacity="0.6" stroke-width="1.5"/>
-  <g clip-path="url(#edge)">
-    <g fill="none" stroke="{_AMBER}" stroke-width="4" filter="url(#bloom)">
-      <rect {beam} stroke-opacity="0.2" stroke-dasharray="120 {per - 120:.2f}"/>
-      <rect {beam} stroke-opacity="0.26" stroke-dasharray="0 60 60 {per - 120:.2f}"/>
-      <rect {beam} stroke-opacity="0.42" stroke-dasharray="0 96 24 {per - 120:.2f}"/>
-    </g>
-  </g>
-  <rect {beam} fill="none" stroke="{_AMBER_HI}" stroke-width="1.5" stroke-dasharray="0 96 24 {per - 120:.2f}"/>
-  <g transform="translate(14 {cy - 9.1:g})" fill="none" stroke="{_AMBER}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M10 16.2C10 16.2 2 11.4 2 6.2C2 3.8 3.9 2 6.1 2C7.7 2 9.2 2.9 10 4.3C10.8 2.9 12.3 2 13.9 2C16.1 2 18 3.8 18 6.2C18 11.4 10 16.2 10 16.2Z"/>
-  </g>
-  <text x="{tx}" y="{ty}" font-size="15" fill="{_GREEN}" textLength="{width}" lengthAdjust="spacing">{t}</text>{sub}
-  <g transform="translate({zone + CHEV_W / 2:g} {cy - 2:g})" fill="none" stroke="{_AMBER}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-    <path class="chev" d="M-9 -4.5L0 4.5L9 -4.5"/>
-  </g>
-</svg>
-'''
+def card_alt(lang, intro=None):
+    """Texto completo de la tarjeta, para lectores de pantalla: alt del <img> y <title> del SVG."""
+    ways = " ".join(f"{i}. {w[lang]}" for i, w in enumerate(WAYS, 1))
+    return f"{intro or INTRO[lang]} {WAYS_TITLE[lang].format(n=len(WAYS))} {ways}"
 
 
-def donate_button(lang):
-    """El botón de `lang` tal como se publica: con las monedas que haya en direcciones.ini (es lo que dice su segunda línea)."""
-    return button_svg(BUTTON_TEXT[lang], [c["ticker"] for c, _ in general_addresses()])
+def _card_rows(lang, intro):
+    """Filas de la tarjeta: introducción, un «#» solo y la lista WAYS numerada con sangría. Cada fila es una lista de
+    trozos (columna, texto, color o None); la columna 0 es x0 y la letra es monoespaciada, así que no hacen falta
+    espacios dobles (SVG los colapsa)."""
+    def wrap(text, width):
+        lines = textwrap.wrap(text, width, break_long_words=False, break_on_hyphens=False)
+        if any(len(x) > width for x in lines):
+            raise SystemExit(f"donate.py: una palabra del texto de la tarjeta ({lang}) no cabe ({width} caracteres por línea).")
+        return lines
+
+    hash_ = (0, "#", _GREEN)
+    rows = [[hash_, (2, x, None)] for x in wrap(intro, CARD_COLS)]
+    rows.append([hash_])
+    rows += [[hash_, (2, x, None)] for x in wrap(WAYS_TITLE[lang].format(n=len(WAYS)), CARD_COLS)]
+    for i, way in enumerate(WAYS, 1):
+        for j, x in enumerate(wrap(way[lang], CARD_COLS + 2 - WAYS_TEXT_COL)):
+            rows.append([hash_, *([(WAYS_NUM_COL, f"{i}.", _GREEN)] if j == 0 else []), (WAYS_TEXT_COL, x, None)])
+    return rows
 
 
 def card_svg(lang, intro=None):
     """Tarjeta de terminal de 440 px con la carrocería del banner (barra con tres puntos, prompt verde, cursor de
     bloque). El encabezado del README ya es el comando (`## $ ./donar.sh` o `./donate.sh`, según el idioma, como en el
-    resto del perfil): la tarjeta muestra su salida —`intro`, por defecto INTRO; los repos usan INTRO_REPO— y acaba en
-    un prompt con cursor, en la carpeta de ese mismo comando (~/donar o ~/donate). Las líneas se «imprimen» una vez al
-    cargar; si el sistema pide menos movimiento, o el visor no anima, se ve directamente el estado final."""
+    resto del perfil): la tarjeta muestra su salida —`intro` (por defecto INTRO; los repos usan INTRO_REPO) y la lista de
+    formas de apoyar (WAYS)— y acaba en un prompt con cursor, en la carpeta de ese mismo comando (~/donar o ~/donate).
+    Las líneas se «imprimen» una vez al cargar; si el sistema pide menos movimiento, o el visor no anima, se ve
+    directamente el estado final."""
     cw = 8.4  # avance de carácter a 14 px, el del banner
     intro = intro or INTRO[lang]
-    lines = textwrap.wrap(intro, CARD_COLS, break_long_words=False, break_on_hyphens=False)
-    if any(len(s) > CARD_COLS for s in lines):
-        raise SystemExit(f"donate.py: una palabra del texto de la tarjeta ({lang}) no cabe ({CARD_COLS} caracteres por línea).")
+    lines = _card_rows(lang, intro)
     x0, y0, pitch = 20, 60, 21
     ys = [y0 + i * pitch for i in range(len(lines))]
     py = ys[-1] + pitch + 6
     h = py + 24
     esc = lambda s: html.escape(s, quote=False)
+
+    def piece(x, y, text, color):
+        fill = f' fill="{color}"' if color else ""
+        return f'<text x="{x:g}" y="{y}"{fill} textLength="{len(text) * cw:g}" lengthAdjust="spacing">{esc(text)}</text>'
+
     rows, covers, css, t = [], [], [], 0.45
-    for i, (y, s) in enumerate(zip(ys, lines)):
-        n = len(s) + 2
+    for i, (y, pieces) in enumerate(zip(ys, lines)):
+        n = max(c + len(x) for c, x, _ in pieces)   # columnas que ocupa la fila: ancho de su tapa y duración de su «impresión»
         dur = n * 0.014
-        rows.append(f'<text x="{x0}" y="{y}" textLength="{n * cw:g}" lengthAdjust="spacing"><tspan fill="{_GREEN}">#</tspan> {esc(s)}</text>')
+        rows.append("".join(piece(x0 + c * cw, y, x, color) for c, x, color in pieces))
         covers.append(f'<rect class="cv r{i}" transform="scale(0 1)" x="{x0 - 0.5}" y="{y - 14}" width="{n * cw + 1:g}" height="19" fill="{_BG}"/>')
         css.append(f".r{i} {{ animation: print {dur:.2f}s steps({n}, end) {t:.2f}s backwards }}")
         t += dur + 0.12
@@ -562,7 +517,7 @@ def card_svg(lang, intro=None):
     covers.append(f'<rect class="cv rp" transform="scale(0 1)" x="{x0 - 0.5}" y="{py - 14}" width="{(pn + 2) * cw:g}" height="22" fill="{_BG}"/>')
     css.append(f".rp {{ animation: print 0.01s steps(1, end) {t:.2f}s backwards }}")
     title = f"{CARD_USER}: {folder}"
-    alt = html.escape(intro, quote=False)
+    alt = html.escape(card_alt(lang, intro), quote=False)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="440" height="{h}" viewBox="0 0 440 {h}" font-family="{_MONO}" role="img" aria-labelledby="title">
   <title id="title">{alt}</title>
   <!-- Misma carrocería que banner2.svg. Efecto de «impresión»: cada línea está tapada por un rectángulo del color del
@@ -687,9 +642,9 @@ def cmd_assets(_):
     out = ROOT / "assets"
     out.mkdir(parents=True, exist_ok=True)
     for lang in LANGS:
-        for name, svg in ((f"donate-{lang}.svg", donate_button(lang)), (f"donate-card-{lang}.svg", card_svg(lang))):
-            (out / name).write_text(svg, encoding="utf-8")
-            print("escrito", (out / name).relative_to(ROOT))
+        name = f"donate-card-{lang}.svg"
+        (out / name).write_text(card_svg(lang), encoding="utf-8")
+        print("escrito", (out / name).relative_to(ROOT))
     return 0
 
 
@@ -726,11 +681,10 @@ def kit_dir(out=None):
 
 def kit_files(with_qr=True):
     """{ruta dentro del kit: contenido} de todo lo que va a los repos: los dos bloques de texto y la carpeta
-    assets/donate/ (botón y tarjeta en ES y EN, y un QR por moneda). Sin `segno` no se pueden hacer los QR."""
+    assets/donate/ (tarjeta en ES y EN, y un QR por moneda). Sin `segno` no se pueden hacer los QR."""
     files = {}
     for lang in LANGS:
         files[f"bloque-{lang}.md"] = render(lang, repo=True, marked=True) + "\n"
-        files[f"{KIT_ASSETS}/button-{lang}.svg"] = donate_button(lang)
         files[f"{KIT_ASSETS}/card-{lang}.svg"] = card_svg(lang, INTRO_REPO[lang])
     if with_qr:
         for c, a in general_addresses():
@@ -744,6 +698,25 @@ def _read(path):
         return None
     with open(path, encoding="utf-8", newline="") as fh:
         return fh.read()
+
+
+# Las herramientas de IA añaden «credenciales de contenido» (C2PA) a los SVG que entregan: un <metadata> y un
+# xmlns:c2pa; a veces el <metadata> sustituye al salto de línea previo a </svg>. No cambian la imagen, así que al
+# comparar un SVG publicado con el que genera el script se ignoran.
+_PROVENANCE = re.compile(r'\s*<metadata>.*?</metadata>|\s+xmlns:c2pa="[^"]*"', re.S)
+_SVG_END = re.compile(r"\s*</svg>\s*$")
+
+
+def same_svg(a, b):
+    """¿Es la misma imagen? Ignora los metadatos de procedencia (C2PA) y el espacio previo a </svg>."""
+    plain = lambda s: _SVG_END.sub("</svg>", _PROVENANCE.sub("", s))
+    return plain(a) == plain(b)
+
+
+def _card_stale(f, want):
+    """¿La tarjeta publicada en `f` difiere de la que genera el script? None si el archivo no existe."""
+    cur = _read(f)
+    return None if cur is None else not same_svg(cur, want)
 
 
 def cmd_repos(args):
@@ -804,8 +777,9 @@ def _inject(write):
 # ── VERIFY: ¿siguen coincidiendo README, QR, kit de los repos y direcciones.ini? ─────────────────────────────────────
 # Sirve sobre todo tras editar un README a mano: lee las direcciones que HAY en el README o en el bloque de un repo (cada
 # una va en su bloque de código, tras su marca <!-- donate:xxx -->) y las compara con direcciones.ini y con la huella de
-# su QR (que además debe estar a la escala QR_SCALE). Una errata aquí es dinero enviado a otra dirección: por eso cada
-# discrepancia es un ERROR.
+# su QR (que además debe estar a la escala QR_SCALE), y el bloque entero con el que genera el script (así se detecta un
+# bloque de una versión anterior). Una errata aquí es dinero enviado a otra dirección: cada discrepancia es un ERROR.
+# Los AVISOS (QR de una moneda quitada, botones antiguos que sobran) no bloquean.
 
 def _block_addresses(block):
     """{clave de moneda: dirección} de las marcas <!-- donate:xxx --> y el primer bloque de código que sigue a cada una."""
@@ -842,7 +816,7 @@ class _Report:
 
 def _verify_qrs(qrdir, expected, name, rep, fix, skip=()):
     """Huella de cada QR de la carpeta frente a la dirección de direcciones.ini. `skip`: prefijos de los SVG que no son
-    QR (en el kit, el botón y la tarjeta comparten carpeta con ellos)."""
+    QR (en el kit, la tarjeta comparte carpeta con ellos; «button-» son restos del botón antiguo y se pueden borrar)."""
     qrs = sorted(f for f in qrdir.glob("*.svg") if not f.stem.startswith(skip)) if qrdir.is_dir() else []
     if not qrs:
         print(f"  (sin QR todavía: `{fix}`)")
@@ -860,10 +834,16 @@ def _verify_qrs(qrdir, expected, name, rep, fix, skip=()):
             print(f"  OK     {f.name}")
 
 
-def _verify_block(label, block, imgdir, img_re, expected, name, rep, fix):
+def _same_text(a, b):
+    """¿Mismo texto? Ignora los saltos de línea CRLF y los espacios de los extremos."""
+    return a.replace("\r\n", "\n").strip() == b.replace("\r\n", "\n").strip()
+
+
+def _verify_block(label, block, imgdir, img_re, expected, name, rep, fix, want):
     """Un bloque de donaciones (el del README del perfil o uno de los bloque-xx.md): sus direcciones frente a
-    direcciones.ini, y sus imágenes frente a `imgdir`. `img_re` captura el nombre (sin .svg) de cada imagen: si es el de una
-    moneda, su QR debe corresponder a la dirección que se ve en el bloque; si no (botón, tarjeta), basta con que exista."""
+    direcciones.ini, sus imágenes frente a `imgdir` y, si todo eso cuadra, el bloque entero frente a `want` (el que genera
+    el script). `img_re` captura el nombre (sin .svg) de cada imagen: si es el de una moneda, su QR debe corresponder a la
+    dirección que se ve en el bloque; si no (tarjeta), basta con que exista."""
     found = _block_addresses(block)
     before = rep.bad
     for key in sorted(set(expected) | set(found), key=[c["key"] for c in COINS].index):
@@ -881,6 +861,8 @@ def _verify_block(label, block, imgdir, img_re, expected, name, rep, fix):
             rep.err(f"{label}: apunta a {f.name}, que no existe. Ejecuta `{fix}`")
         elif stem in expected and _qr_fp(f) != fingerprint(found.get(stem, "")):
             rep.err(f"{label}: el QR de {name[stem]} no corresponde a la dirección que se ve en {label}. Ejecuta `{fix}`")
+    if rep.bad == before and not _same_text(block, want):
+        rep.err(f"{label}: el bloque difiere del que genera el script (¿versión antigua?). Ejecuta `{fix}`")
     if rep.bad == before:
         print(f"  OK     {label}")
 
@@ -890,21 +872,29 @@ def _between_marks(text):
     return m.group(1) if m else None
 
 
+def _warn_old_buttons(found):
+    """Aviso (no bloquea) por cada botón-imagen antiguo que siga en disco: nada lo usa ya. `found` = {ruta que se
+    muestra: archivo}. Un botón dentro del <summary> no despliega en GitHub (envuelve cada <img> en un enlace)."""
+    for shown, f in found.items():
+        if f.is_file():
+            print(f"  AVISO  {shown}: resto del botón antiguo (ya no se usa); bórralo")
+
+
 def _verify_kit_like(assets, docs, expected, name, rep, fix):
     """Lo que comparten el kit y cada repo: su carpeta de imágenes (`assets`) y, por idioma, el archivo con el bloque
     (`docs` = {idioma: ruta}: bloque-xx.md en el kit, README en un repo). Comprueba los QR, el bloque frente a
-    direcciones.ini y el botón y la tarjeta frente a los textos del script."""
+    direcciones.ini y la tarjeta frente a los textos del script, y avisa de los botones antiguos."""
     _verify_qrs(assets, expected, name, rep, fix, skip=("button-", "card-"))
+    _warn_old_buttons({f"{KIT_ASSETS}/{f.name}": f for f in sorted(assets.glob("button-*.svg"))})
     for lang, f in docs.items():
         block = _between_marks(_read(f) or "")
         if block is None:
             rep.err(f"{f.name}: no existe o no lleva las marcas {START} … {END}. Ejecuta `{fix}`")
             continue
         _verify_block(f.name, block, assets, re.compile(rf'src="\./{re.escape(KIT_ASSETS)}/([\w-]+)\.svg"'),
-                      expected, name, rep, fix)
-        for stem, want in ((f"button-{lang}", donate_button(lang)), (f"card-{lang}", card_svg(lang, INTRO_REPO[lang]))):
-            if _read(assets / f"{stem}.svg") not in (None, want):   # si falta, ya lo dijo _verify_block
-                rep.err(f"{KIT_ASSETS}/{stem}.svg está desfasado respecto a los textos del script. Ejecuta `{fix}`")
+                      expected, name, rep, fix, render(lang, repo=True))
+        if _card_stale(assets / f"card-{lang}.svg", card_svg(lang, INTRO_REPO[lang])):   # si falta (None), ya lo dijo _verify_block
+            rep.err(f"{KIT_ASSETS}/card-{lang}.svg está desfasado respecto a los textos del script. Ejecuta `{fix}`")
 
 
 def cmd_verify(args):
@@ -917,13 +907,23 @@ def cmd_verify(args):
     _verify_qrs(ROOT / "assets" / "qr", expected, name, rep, sync_fix)
 
     print("\nREADME")
-    for f, _lang in _profile_readmes():
-        block = _between_marks(f.read_text(encoding="utf-8"))
+    for f, lang in _profile_readmes():
+        text = f.read_text(encoding="utf-8")
+        block = _between_marks(text)
         if block is None:
             print(f"  --     {f.name}: sin sección de donaciones")
             continue
         _verify_block(f.name, block, ROOT / "assets" / "qr", re.compile(r'src="\./assets/qr/([\w-]+)\.svg"'),
-                      expected, name, rep, sync_fix)
+                      expected, name, rep, sync_fix, render(lang, width=_banner_width(text)))
+        card = ROOT / "assets" / f"donate-card-{lang}.svg"
+        stale = _card_stale(card, card_svg(lang))
+        if stale is None:
+            rep.err(f"assets/{card.name} no existe. Ejecuta `{sync_fix}`")
+        elif stale:
+            rep.err(f"assets/{card.name} está desfasado respecto a los textos del script. Ejecuta `{sync_fix}`")
+        else:
+            print(f"  OK     {card.name}")
+    _warn_old_buttons({f"assets/donate-{lang}.svg": ROOT / "assets" / f"donate-{lang}.svg" for lang in LANGS})
 
     kit = kit_dir(getattr(args, "out", None))
     if kit.is_dir():   # el kit solo existe si has ejecutado `repos --write`
@@ -960,7 +960,7 @@ def cmd_sync(args):
         if args.write:
             raise SystemExit("donate.py: " + NEED_SEGNO + "\nNo se ha escrito nada.")
         print("\n  AVISO: " + NEED_SEGNO + "\n  Con --write el script se detendría antes de escribir nada.")
-    print("\n2/4 Imágenes (botón, tarjeta y QR)" + ("" if args.write else ": se rehacen con --write"))
+    print("\n2/4 Imágenes (tarjeta y QR)" + ("" if args.write else ": se rehacen con --write"))
     if args.write:
         cmd_assets(None)
         cmd_qr(None)

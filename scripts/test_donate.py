@@ -200,14 +200,13 @@ class Render(unittest.TestCase):
         d.ADDRESSES.clear()
         d.ADDRESSES.update(self._saved)
 
-    def test_perfil_y_repo_llevan_boton_tarjeta_y_qr(self):
+    def test_perfil_y_repo_llevan_tarjeta_y_qr(self):
         for lang in d.LANGS:
             profile, repo = d.render(lang), d.render(lang, repo=True)
-            self.assertIn(f'src="./assets/donate-{lang}.svg"', profile)
             self.assertIn(f'src="./assets/donate-card-{lang}.svg"', profile)
             self.assertEqual(profile.count('<img src="./assets/qr/'), 2)
             self.assertNotIn("./assets/donate/", profile)
-            for name in (f"card-{lang}", f"button-{lang}", "btc", "usdt"):
+            for name in (f"card-{lang}", "btc", "usdt"):
                 self.assertIn(f'src="./assets/donate/{name}.svg"', repo)
             self.assertNotIn("./assets/qr/", repo)
             for text in (profile, repo):
@@ -239,6 +238,15 @@ class Render(unittest.TestCase):
             self.assertIn(word, d.card_svg(lang, d.INTRO_REPO[lang]))
             self.assertNotIn(word, d.card_svg(lang))
 
+    def test_la_tarjeta_lista_las_formas_de_apoyar_tambien_para_lectores_de_pantalla(self):
+        for lang in d.LANGS:
+            alt = d.card_alt(lang)
+            self.assertIn(d.WAYS_TITLE[lang].format(n=len(d.WAYS)), alt)
+            for way in d.WAYS:
+                self.assertIn(way[lang], alt)
+            self.assertIn(html.escape(alt, quote=False), d.card_svg(lang))                  # <title> del SVG
+            self.assertIn(html.escape(d.card_alt(lang, d.INTRO_REPO[lang]), quote=True), d.render(lang, repo=True))
+
     def test_la_tarjeta_habla_el_idioma_de_su_comando(self):
         for lang, mine, other in (("es", "donar", "donate"), ("en", "donate", "donar")):
             svg = d.card_svg(lang)
@@ -250,67 +258,49 @@ class Render(unittest.TestCase):
     def test_las_imagenes_del_perfil_son_las_que_genera_el_script(self):
         # si cambias un texto o el diseño y no ejecutas `sync --write`, el SVG publicado queda viejo
         for lang in d.LANGS:
-            for name, svg in ((f"donate-{lang}.svg", d.donate_button(lang)), (f"donate-card-{lang}.svg", d.card_svg(lang))):
+            for name, svg in ((f"donate-card-{lang}.svg", d.card_svg(lang)),):
                 f = d.ROOT / "assets" / name
                 if not f.is_file():
                     self.skipTest(f"falta assets/{name}")
-                self.assertEqual(f.read_text(encoding="utf-8"), svg, f"assets/{name} está desfasado: python3 scripts/donate.py sync --write")
+                self.assertTrue(d.same_svg(f.read_text(encoding="utf-8"), svg), f"assets/{name} está desfasado: python3 scripts/donate.py sync --write")
 
-    def test_el_boton_es_dividido_y_lleva_las_monedas_configuradas(self):
+    def test_same_svg_ignora_los_metadatos_de_procedencia_pero_no_un_cambio_real(self):
+        svg = d.card_svg("es")
+        marked = (svg.replace('role="img"', 'role="img" xmlns:c2pa="http://c2pa.org/manifest"', 1)
+                  .replace("</svg>", "<metadata><c2pa:manifest>AAAA\nBBBB</c2pa:manifest></metadata>\n</svg>"))
+        self.assertNotEqual(marked, svg)
+        self.assertTrue(d.same_svg(marked, svg))
+        self.assertFalse(d.same_svg(svg.replace("estrella", "estrellita"), svg))
+
+    def test_same_svg_acepta_las_credenciales_c2pa_sin_el_salto_de_linea_previo_a_svg(self):
+        # Forma real que dejó la plataforma: <metadata> ocupa el lugar del «\n» anterior a </svg>.
+        svg = d.card_svg("es")
+        marked = (svg.replace('aria-labelledby="title">', 'aria-labelledby="title" xmlns:c2pa="http://c2pa.org/manifest">', 1)
+                  .replace("\n</svg>", "<metadata><c2pa:manifest>AAAA</c2pa:manifest></metadata></svg>"))
+        self.assertNotEqual(marked, svg)
+        self.assertTrue(d.same_svg(marked, svg))
+        self.assertFalse(d.same_svg(marked.replace("estrella", "estrellita"), svg))
+
+    def test_el_summary_es_solo_texto_y_lleva_las_monedas_configuradas(self):
         import re
-        for lang in d.LANGS:
-            svg = d.donate_button(lang)
-            self.assertIn(f'width="{d.BUTTON_W}" height="{d.BUTTON_H}" viewBox="0 0 {d.BUTTON_W} {d.BUTTON_H}"', svg)
-            self.assertIn(f">{html.escape(d.BUTTON_TEXT[lang])}<", svg)
-            # las monedas salen de las direcciones configuradas, en el orden de COINS, y solo ellas
-            tickers = re.findall(r'<tspan fill="#e3b341">([A-Z]+)</tspan>', svg)
-            self.assertEqual(tickers, ["BTC", "USDT"])
-            self.assertIn(f'x1="{d.BUTTON_W - d.CHEV_W}"', svg)          # la línea que separa el chevrón
-            self.assertIn('class="chev"', svg)
-            self.assertIn("prefers-reduced-motion", svg)
-            self.assertRegex(svg, r"@media \(prefers-reduced-motion: reduce\)[^\n]*\.chev")
-            self.assertNotIn("<script", svg)
-            self.assertNotIn("<image", svg)
-            self.assertNotIn("href=", svg)                               # un SVG dentro de <img> no puede enlazar ni cargar nada
-
-    def test_el_boton_cambia_si_cambian_las_monedas(self):
-        d.ADDRESSES.pop("usdt")
-        self.assertNotIn("USDT", d.donate_button("es"))
-        self.assertIn("BTC", d.donate_button("es"))
-        d.ADDRESSES.clear()
-        d.ADDRESSES.update(usdt=ETH_MIXED[0])
-        self.assertNotIn("BTC", d.donate_button("es"))
-
-    def test_el_haz_del_boton_da_la_vuelta_sin_saltos(self):
-        import math
-        import re
-        svg = d.button_svg("Apoyar", ["BTC"])
-        per = 2 * (d.BUTTON_W - 2 - 20) + 2 * (d.BUTTON_H - 2 - 20) + 2 * math.pi * 10
-        arrays = re.findall(r'stroke-dasharray="([^"]+)"', svg)
-        self.assertEqual(len(arrays), 4)
-        for arr in arrays:
-            self.assertAlmostEqual(sum(map(float, arr.split())), per, places=1, msg=arr)
-        self.assertIn(f"stroke-dashoffset: -{per:.2f}", svg)
-
-    def test_el_boton_sin_monedas_no_deja_una_linea_vacia(self):
-        svg = d.button_svg("Apoyar")
-        self.assertNotIn("<tspan", svg)
-        self.assertNotIn('class="cursor"', svg)
-        self.assertIn(">Apoyar<", svg)
-
-    def test_el_boton_rechaza_lo_que_no_cabe(self):
-        with self.assertRaises(SystemExit):
-            d.button_svg("x" * 40, ["BTC"])
-        with self.assertRaises(SystemExit):
-            d.button_svg("Apoyar", ["BTC", "USDT", "ETH", "XMR", "ZEC"])
-        for lang in d.LANGS:                                             # los dos textos reales caben
-            d.button_svg(d.BUTTON_TEXT[lang], ["BTC", "USDT"])
-
-    def test_el_summary_usa_las_medidas_del_boton(self):
         for lang in d.LANGS:
             for text in (d.render(lang), d.render(lang, repo=True)):
-                self.assertIn(f'width="{d.BUTTON_W}" height="{d.BUTTON_H}" align="absmiddle"', text)
+                summary = re.search(r"<summary>(.*?)</summary>", text, re.S).group(1)
                 self.assertEqual(text.count("<summary>"), 1)
+                tags = {t.lower() for t in re.findall(r"</?([a-z][a-z0-9]*)", summary, re.I)}
+                self.assertLessEqual(tags, {"kbd", "strong", "code", "sub", "br"}, tags)   # una <img> (GitHub la envuelve en un enlace) o un <a> se llevan el clic
+                self.assertIn(f"<strong>{html.escape(d.BUTTON_TEXT[lang])}</strong>", summary)
+                self.assertIn(html.escape(d.HINT[lang]), summary)
+                self.assertEqual(re.findall(r"<code>\[([A-Z]+)\]</code>", summary), ["BTC", "USDT"])   # orden de COINS
+
+    def test_el_summary_cambia_si_cambian_las_monedas(self):
+        d.ADDRESSES.pop("usdt")
+        self.assertNotIn("USDT", d.render("es").split("</summary>")[0])
+        d.ADDRESSES.clear()
+        d.ADDRESSES.update(usdt=ETH_MIXED[0])
+        head = d.render("es").split("</summary>")[0]
+        self.assertIn("[USDT]", head)
+        self.assertNotIn("[BTC]", head)
 
     def test_el_aviso_de_red_va_con_el_titulo_antes_de_la_direccion(self):
         for lang in d.LANGS:
@@ -571,6 +561,51 @@ class Sync(unittest.TestCase):
         d.ADDRESSES["usdt"] = ETH_MIXED[1]
         self.assertEqual(self.verify(), 1)
 
+    def test_verify_detecta_una_tarjeta_vieja_en_el_perfil(self):
+        self.sync()
+        with mock.patch.object(d, "WAYS", d.WAYS[:-1]):   # quitas una forma de apoyar y no ejecutas sync --write
+            self.assertEqual(self.verify(), 1)
+        self.assertEqual(self.verify(), 0)
+
+    def test_verify_detecta_una_tarjeta_que_falta_en_el_perfil(self):
+        self.sync()
+        (self.tmp / "assets" / "donate-card-en.svg").unlink()
+        self.assertEqual(self.verify(), 1)
+        self.assertEqual(self.sync()[0], 0)               # y sync la rehace
+        self.assertEqual(self.verify(), 0)
+
+    def test_verify_avisa_de_los_botones_antiguos_del_perfil_sin_bloquear(self):
+        self.sync()
+        with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
+            self.assertEqual(d.cmd_verify(None), 0)
+        self.assertNotIn("AVISO", out.getvalue())                  # sin restos no avisa (la tarjeta donate-card-* no es un botón)
+        for lang in d.LANGS:
+            (self.tmp / "assets" / f"donate-{lang}.svg").write_text("<svg/>", encoding="utf-8")
+        with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
+            self.assertEqual(d.cmd_verify(None), 0)                # avisa, pero no bloquea
+        for lang in d.LANGS:
+            self.assertIn(f"AVISO  assets/donate-{lang}.svg", out.getvalue())
+
+    def test_verify_detecta_el_boton_imagen_antiguo_en_el_summary_y_sync_lo_repara(self):
+        self.sync()
+        f = self.tmp / "README.md"
+        text = f.read_text(encoding="utf-8")
+        old = '<summary><img src="./assets/donate-en.svg" width="264" height="52" align="absmiddle" alt="Support my work"></summary>'
+        end = text.index("</summary>") + len("</summary>")
+        f.write_text(text[:text.index("<summary>")] + old + text[end:], encoding="utf-8")   # el que estuvo publicado
+        self.assertEqual(self.verify(), 1)       # una <img> en el summary no despliega en GitHub
+        self.assertEqual(self.sync()[0], 0)
+        self.assertEqual(self.verify(), 0)
+        self.assertNotIn("<summary><img", f.read_text(encoding="utf-8"))
+
+    def test_verify_acepta_la_tarjeta_con_metadatos_de_procedencia(self):
+        self.sync()
+        card = self.tmp / "assets" / "donate-card-es.svg"
+        svg = card.read_text(encoding="utf-8")
+        card.write_text(svg.replace('role="img"', 'role="img" xmlns:c2pa="http://c2pa.org/manifest"', 1)
+                        .replace("</svg>", "<metadata><c2pa:manifest>AAAA</c2pa:manifest></metadata>\n</svg>"), encoding="utf-8")
+        self.assertEqual(self.verify(), 0)
+
     def test_verify_detecta_un_qr_de_otro_tamano_y_sync_lo_repara(self):
         with mock.patch.object(d, "QR_SCALE", 1):   # el tamaño que tenían los QR antes de existir QR_SCALE
             self.sync()
@@ -598,7 +633,7 @@ class Kit(unittest.TestCase):
     """Kit de los repos (`repos`) en una carpeta temporal: nunca toca tu perfil ni tu kit real."""
 
     NAMES = sorted(["bloque-es.md", "bloque-en.md", *(f"assets/donate/{n}" for n in (
-        "button-es.svg", "button-en.svg", "card-es.svg", "card-en.svg", "btc.svg", "usdt.svg"))])
+        "card-es.svg", "card-en.svg", "btc.svg", "usdt.svg"))])
 
     def setUp(self):
         self._saved = (dict(d.ADDRESSES), d.ROOT, d._has_segno)
@@ -651,17 +686,10 @@ class Kit(unittest.TestCase):
         self.assertEqual(sorted(self.files()), self.NAMES)
         self.assertEqual(self.verify(), 0)
 
-    def test_el_boton_del_kit_es_el_nuevo_y_verify_detecta_uno_viejo(self):
+    def test_verify_detecta_una_tarjeta_vieja_en_el_kit(self):
         self.repos()
-        for lang in d.LANGS:
-            f = self.out / "assets" / "donate" / f"button-{lang}.svg"
-            svg = f.read_text(encoding="utf-8")
-            self.assertEqual(svg, d.donate_button(lang))
-            self.assertIn("USDT", svg)
-            self.assertIn(f'width="{d.BUTTON_W}" height="{d.BUTTON_H}"', svg)
         self.assertEqual(self.verify(), 0)
-        old = d.button_svg(d.BUTTON_TEXT["es"])                         # el botón sin la línea de monedas
-        (self.out / "assets" / "donate" / "button-es.svg").write_text(old, encoding="utf-8")
+        (self.out / "assets" / "donate" / "card-es.svg").write_text(d.card_svg("es", "texto viejo"), encoding="utf-8")
         self.assertEqual(self.verify(), 1)
 
     def test_todas_las_imagenes_de_los_bloques_estan_en_el_kit(self):
@@ -670,7 +698,7 @@ class Kit(unittest.TestCase):
         for lang in d.LANGS:
             text = (self.out / f"bloque-{lang}.md").read_text(encoding="utf-8")
             srcs = re.findall(r'src="\./([^"]+)"', text)
-            self.assertEqual(len(srcs), 4, srcs)                     # tarjeta, botón y dos QR
+            self.assertEqual(len(srcs), 3, srcs)                     # tarjeta y dos QR
             for src in srcs:
                 self.assertTrue((self.out / src).is_file(), f"bloque-{lang}.md apunta a {src}, que no está en el kit")
 
@@ -726,6 +754,31 @@ class Kit(unittest.TestCase):
         self.assertEqual(self.verify(repo), 1)
         readme.write_text("# Herramienta\n", encoding="utf-8")         # sin bloque de donaciones
         self.assertEqual(self.verify(repo), 1)
+
+    def test_verify_detecta_un_bloque_de_version_antigua_aunque_direcciones_e_imagenes_cuadren(self):
+        repo = self.make_repo()
+        old = "<summary><img src=\"./assets/donate/card-es.svg\" alt=\"Apoyar mi trabajo\"></summary>"   # botón-imagen de antes
+        for f in (self.out / "bloque-es.md", repo / "README.es.md"):
+            text = f.read_text(encoding="utf-8")
+            f.write_text(text.replace(text[text.index("<summary>"):text.index("</summary>") + 10], old), encoding="utf-8")
+        self.assertEqual(self.verify(), 1)       # el del kit
+        self.assertEqual(self.verify(repo), 1)   # el del repo
+        self.assertEqual(self.repos()[0], 0)     # `repos --write` repara el del kit
+        self.assertEqual(self.verify(), 0)
+
+    def test_verify_acepta_el_bloque_del_repo_con_saltos_de_linea_crlf(self):
+        repo = self.make_repo()
+        readme = repo / "README.es.md"
+        readme.write_bytes(readme.read_bytes().replace(b"\n", b"\r\n"))
+        self.assertEqual(self.verify(repo), 0)
+
+    def test_verify_avisa_de_un_boton_antiguo_sin_bloquear(self):
+        self.repos()
+        (self.out / "assets" / "donate" / "button-es.svg").write_text("<svg/>", encoding="utf-8")
+        with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
+            code = d.cmd_verify(type("A", (), {"out": str(self.out), "repo": []})())
+        self.assertEqual(code, 0)
+        self.assertIn("AVISO  assets/donate/button-es.svg", out.getvalue())
 
     def test_verify_repo_con_ruta_inexistente_o_sin_readme_falla(self):
         self.assertEqual(self.verify(self.tmp / "no-existe"), 1)

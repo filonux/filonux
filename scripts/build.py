@@ -55,6 +55,9 @@ def center(imgs):
 
 
 def tool_icon(name):
+    """<img> del icono `name` (assets/icons/<name>.png|svg); con una tupla, varios seguidos."""
+    if isinstance(name, (tuple, list)):
+        return " ".join(tool_icon(n) for n in name)
     f = next(iter(sorted((ROOT / "assets/icons").glob(f"{name}.*"))), None)
     if f is None:
         raise SystemExit(f"falta assets/icons/{name}.png|svg")
@@ -82,9 +85,18 @@ def centered(s, tag="p"):
     return f'<{tag} align="center">{inline(s)}</{tag}>'
 
 
+def studies(lang):
+    """Grado y máster en un solo párrafo, cada uno en su línea (<br>, que `inline()` escaparía: se une aquí)."""
+    return f'<p align="center">{"<br>".join(inline(f"**{x[lang]}**") for x in (DEGREE, MASTER))}</p>'
+
+
 def status(lang):
-    """Línea «Open to work · Remote · Relocation»: icono SVG + texto; el icono va como HTML, así que no pasa por inline()."""
-    parts = [f"{img(f'./assets/icons/{i}.svg', width=22, height=22, align='absmiddle')} {inline(x[lang])}" for i, x in STATUS]
+    """Línea de estado (disponible · remoto · reubicación · startup): icono SVG + texto; el icono va como HTML, así que
+    no pasa por inline(). Una entrada con un tercer valor se enlaza a la página Únete/Join (PAGES)."""
+    parts = []
+    for icon, x, *link in STATUS:
+        part = f"{img(f'./assets/icons/{icon}.svg', width=22, height=22, align='absmiddle')} {inline(x[lang])}"
+        parts.append(f'<a href="./{PAGES[lang]}">{part}</a>' if link else part)
     return f'<p align="center">{" · ".join(parts)}</p>'
 
 
@@ -94,9 +106,11 @@ def status(lang):
 BANNER = "./assets/banner2.svg"
 BANNER_WIDTH = 480
 
-# Presentación en tres niveles: rol (h3) → máster (negrita) → frase (normal)
+# Presentación en tres niveles: rol (h3) → estudios (negrita: grado y máster, cada uno en su línea) → frase (normal)
 ROLE = L(es="Filósofo de la tecnología & Builder",
          en="Philosopher of Technology & Builder")
+
+DEGREE = L(es="Graduado en Filosofía", en="BA in Philosophy")
 
 MASTER = L(es="Máster Universitario en Filosofía Teórica y Práctica: Lógica, Historia y Filosofía de la Ciencia",
            en="MA in Theoretical and Practical Philosophy: Logic, History and Philosophy of Science")
@@ -104,11 +118,13 @@ MASTER = L(es="Máster Universitario en Filosofía Teórica y Práctica: Lógica
 TAGLINE = L(es="Convierto ideas y problemas complejos en herramientas funcionales, guiado por la filosofía KISS — LLMs, IA, interacción humano-IA, privacidad y open source.",
             en="I turn complex ideas and problems into functional tools, guided by the KISS philosophy — LLMs, AI, human-AI interaction, privacy, and open source.")
 
-# (icono en assets/icons/<id>.svg, texto): se pintan en una sola línea, separados por « · ».
+# (icono en assets/icons/<id>.svg, texto[, True]): se pintan en una sola línea, separados por « · ». Con True, la
+# entrada enlaza a Únete/Join, donde está la explicación.
 STATUS = [
     ("open-to-work", L(es="**Disponible para trabajar**", en="**Open to work**")),
     ("remote", L(es="**Remoto**: para cualquier empresa del mundo", en="**Remote**: for any company in the world")),
     ("relocation", L(es="**Reubicación**: a cualquier país", en="**Relocation**: any country")),
+    ("startup", L(es="**Preparando futura startup**", en="**Preparing a future startup**"), True),
 ]
 
 QUOTE = L(es="Quiero usar la tecnología, no que la tecnología me use a mí.",
@@ -164,7 +180,7 @@ def soft(s):
         s = s.replace(word, hyphenated)
     return s
 
-# cat(icono de categoría, título, [herramientas]);  tool(repo, icono, es=, en=, name=)
+# cat(icono de categoría, título, [herramientas]);  tool(repo, icono, es=, en=, name=); `icono` puede ser una tupla
 CATEGORIES = [
     cat("maintenance", L(es="Mantenimiento del sistema", en="System maintenance"), [
         tool("Autostart_Manager", "autostart-manager",
@@ -211,7 +227,7 @@ CATEGORIES = [
              en="Batch-renames files and folders, with a preview and undo option, from the terminal or the right-click menu in Nemo."),
     ]),
     cat("development", L(es="Desarrollo", en="Development"), [
-        tool("LinuxMint-Scripter", "linuxmint-scripter",
+        tool("LinuxMint-Scripter", ("linuxmint-scripter", "linux-scripter"),
              es="Web de un solo archivo para generar y auditar scripts de Bash o Python con IA, con tu propia clave de API y sin servidor intermedio.",
              en="Single-file web app to generate and audit Bash or Python scripts with AI — your own API key, no middleman server."),
         tool("Bitacora-Dev", "devlog",
@@ -381,7 +397,7 @@ def render(lang):
         for code in ("ES", "EN"))
     b = [f'<p align="right"><sub>{switch}</sub></p>',
          center([img(BANNER, "FILONUX TOOLS", width=BANNER_WIDTH)]),
-         centered(t(ROLE), "h3"), centered(f"**{t(MASTER)}**"), centered(t(TAGLINE)),
+         centered(t(ROLE), "h3"), studies(lang), centered(t(TAGLINE)),
          status(lang), centered(f"*{t(QUOTE)}*"),
          h2("about"), *map(t, ABOUT), h2("tools")]
 

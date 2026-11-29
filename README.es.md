@@ -6,11 +6,11 @@
 
 <h3 align="center">Filósofo de la tecnología &amp; Builder</h3>
 
-<p align="center"><strong>Máster Universitario en Filosofía Teórica y Práctica: Lógica, Historia y Filosofía de la Ciencia</strong></p>
+<p align="center"><strong>Graduado en Filosofía</strong><br><strong>Máster Universitario en Filosofía Teórica y Práctica: Lógica, Historia y Filosofía de la Ciencia</strong></p>
 
 <p align="center">Convierto ideas y problemas complejos en herramientas funcionales, guiado por la filosofía KISS — LLMs, IA, interacción humano-IA, privacidad y open source.</p>
 
-<p align="center"><img src="./assets/icons/open-to-work.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Disponible para trabajar</strong> · <img src="./assets/icons/remote.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Remoto</strong>: para cualquier empresa del mundo · <img src="./assets/icons/relocation.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Reubicación</strong>: a cualquier país</p>
+<p align="center"><img src="./assets/icons/open-to-work.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Disponible para trabajar</strong> · <img src="./assets/icons/remote.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Remoto</strong>: para cualquier empresa del mundo · <img src="./assets/icons/relocation.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Reubicación</strong>: a cualquier país · <a href="./UNETE.md"><img src="./assets/icons/startup.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Preparando futura startup</strong></a></p>
 
 <p align="center"><em>Quiero usar la tecnología, no que la tecnología me use a mí.</em></p>
 
@@ -66,7 +66,7 @@ Y ahora quiero dar un paso más: voy a **fundar una startup** en torno a la priv
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Herramienta&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Qué hace |
 |:---:|:---|
-| [<img src="./assets/icons/linuxmint-scripter.png" width="28" height="28" alt=""><br>**LinuxMint-Scripter**](https://github.com/filonux/LinuxMint-Scripter) | Web de un solo archivo para generar y auditar scripts de Bash o Python con IA, con tu propia clave de API y sin servidor intermedio. |
+| [<img src="./assets/icons/linuxmint-scripter.png" width="28" height="28" alt=""> <img src="./assets/icons/linux-scripter.png" width="28" height="28" alt=""><br>**LinuxMint-Scripter**](https://github.com/filonux/LinuxMint-Scripter) | Web de un solo archivo para generar y auditar scripts de Bash o Python con IA, con tu propia clave de API y sin servidor intermedio. |
 | [<img src="./assets/icons/devlog.svg" width="28" height="28" alt=""><br>**Bitácora Dev**](https://github.com/filonux/Bitacora-Dev) | Conserva la historia y el contexto de un proyecto —versiones, decisiones, notas, pendientes— desde el navegador. Un asistente de IA opcional maneja todo el programa como lo harías tú, y un agente también puede controlarlo. |
 
 ### <img src="./assets/icons/automation.svg" width="22" height="22" align="absmiddle" alt=""> Automatización e integración
@@ -115,12 +115,12 @@ Y ahora quiero dar un paso más: voy a **fundar una startup** en torno a la priv
 <!-- donate:start -->
 ## `$ ./donar.sh`
 
-<p align="center"><img src="./assets/donate-card-es.svg" width="480" alt="Mis herramientas son gratuitas. Si te ahorran tiempo, puedes apoyarlas: es voluntario y no se espera nada a cambio."></p>
+<p align="center"><img src="./assets/donate-card-es.svg" width="480" alt="Mis herramientas son gratuitas. Si te ahorran tiempo, puedes apoyarlas: es voluntario y no se espera nada a cambio. Apoyar los proyectos de 4 formas: 1. Dando tu estrella en GitHub. 2. Compartiendo la herramienta. 3. Enseñando a 1 persona a utilizar Linux. 4. Donación directa a un proyecto que te guste o simplemente para apoyar el trabajo que hago."></p>
 
 <div align="center">
 
 <details>
-<summary><img src="./assets/donate-es.svg" width="264" height="52" align="absmiddle" alt="Apoyar mi trabajo"></summary>
+<summary><kbd>&ensp;<strong>Apoyar mi trabajo</strong>&ensp;</kbd>&ensp;<code>[BTC]</code> <code>[USDT]</code><br><sub>Pulsa para ver las direcciones y los QR</sub></summary>
 
 <br>
 

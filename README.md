@@ -6,11 +6,11 @@
 
 <h3 align="center">Philosopher of Technology &amp; Builder</h3>
 
-<p align="center"><strong>MA in Theoretical and Practical Philosophy: Logic, History and Philosophy of Science</strong></p>
+<p align="center"><strong>BA in Philosophy</strong><br><strong>MA in Theoretical and Practical Philosophy: Logic, History and Philosophy of Science</strong></p>
 
 <p align="center">I turn complex ideas and problems into functional tools, guided by the KISS philosophy — LLMs, AI, human-AI interaction, privacy, and open source.</p>
 
-<p align="center"><img src="./assets/icons/open-to-work.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Open to work</strong> · <img src="./assets/icons/remote.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Remote</strong>: for any company in the world · <img src="./assets/icons/relocation.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Relocation</strong>: any country</p>
+<p align="center"><img src="./assets/icons/open-to-work.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Open to work</strong> · <img src="./assets/icons/remote.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Remote</strong>: for any company in the world · <img src="./assets/icons/relocation.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Relocation</strong>: any country · <a href="./JOIN.md"><img src="./assets/icons/startup.svg" width="22" height="22" align="absmiddle" alt=""> <strong>Preparing a future startup</strong></a></p>
 
 <p align="center"><em>I want to use technology, not have technology use me.</em></p>
 
@@ -66,7 +66,7 @@ And now, the next step: I'm going to **found a startup** around privacy, securit
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tool&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
 |:---:|:---|
-| [<img src="./assets/icons/linuxmint-scripter.png" width="28" height="28" alt=""><br>**LinuxMint-Scripter**](https://github.com/filonux/LinuxMint-Scripter) | Single-file web app to generate and audit Bash or Python scripts with AI — your own API key, no middleman server. |
+| [<img src="./assets/icons/linuxmint-scripter.png" width="28" height="28" alt=""> <img src="./assets/icons/linux-scripter.png" width="28" height="28" alt=""><br>**LinuxMint-Scripter**](https://github.com/filonux/LinuxMint-Scripter) | Single-file web app to generate and audit Bash or Python scripts with AI — your own API key, no middleman server. |
 | [<img src="./assets/icons/devlog.svg" width="28" height="28" alt=""><br>**Dev Log**](https://github.com/filonux/Bitacora-Dev) | Preserves a project's history and context — versions, decisions, notes, pending tasks — in the browser. An optional AI assistant operates the whole program just as you would, and an agent can control it too. |
 
 ### <img src="./assets/icons/automation.svg" width="22" height="22" align="absmiddle" alt=""> Automation & integration
@@ -115,12 +115,12 @@ And now, the next step: I'm going to **found a startup** around privacy, securit
 <!-- donate:start -->
 ## `$ ./donate.sh`
 
-<p align="center"><img src="./assets/donate-card-en.svg" width="480" alt="My tools are free. If they save you time, you can support them — it&#x27;s voluntary and nothing is expected in return."></p>
+<p align="center"><img src="./assets/donate-card-en.svg" width="480" alt="My tools are free. If they save you time, you can support them — it&#x27;s voluntary and nothing is expected in return. Support the projects in 4 ways: 1. By giving a star on GitHub. 2. By sharing the tool. 3. By teaching 1 person how to use Linux. 4. By donating directly to a project you like, or simply to support my work."></p>
 
 <div align="center">
 
 <details>
-<summary><img src="./assets/donate-en.svg" width="264" height="52" align="absmiddle" alt="Support my work"></summary>
+<summary><kbd>&ensp;<strong>Support my work</strong>&ensp;</kbd>&ensp;<code>[BTC]</code> <code>[USDT]</code><br><sub>Click to show the addresses and QR codes</sub></summary>
 
 <br>
 
