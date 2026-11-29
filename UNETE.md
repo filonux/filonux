@@ -54,11 +54,18 @@ Busco mentes despiertas, talentosas, motivadas y capaces de poner todo su empeñ
 
 Mi compromiso es firme: aporto visión, todas mis capacidades, producto, investigación, dirección, arquitectura, diseño, planes y construcción directa. Me faltan más personas talentosas para poder hacer realidad el proyecto:
 
-- **Seguridad y criptografía aplicada**
+- **Ciberseguridad y criptografía aplicada**
 - **IA y automatización**
 - **Sistemas Linux y empaquetado**
 - **UX y accesibilidad**
 - **Comunidad, divulgación, documentación y traducción**
+- **Psicología**
+- **Matemáticas**
+- **Física**
+- **Filosofía**
+- **Economía**
+- **Tecnología**
+- **Sociología**
 
 Es solo una lista muy general, porque el mejor recurso siempre será el humano con todo su ingenio, además, una persona no es solo lo que sabe hoy, más importante es lo que puede saber mañana. Me da igual tu religión, tu sexo o tu cultura. Solo me interesa tu mente y lo que podemos construir juntos.
 

@@ -288,10 +288,11 @@ class Render(unittest.TestCase):
                 summary = re.search(r"<summary>(.*?)</summary>", text, re.S).group(1)
                 self.assertEqual(text.count("<summary>"), 1)
                 tags = {t.lower() for t in re.findall(r"</?([a-z][a-z0-9]*)", summary, re.I)}
-                self.assertLessEqual(tags, {"kbd", "strong", "code", "sub", "br"}, tags)   # una <img> (GitHub la envuelve en un enlace) o un <a> se llevan el clic
-                self.assertIn(f"<strong>{html.escape(d.BUTTON_TEXT[lang])}</strong>", summary)
-                self.assertIn(html.escape(d.HINT[lang]), summary)
-                self.assertEqual(re.findall(r"<code>\[([A-Z]+)\]</code>", summary), ["BTC", "USDT"])   # orden de COINS
+                self.assertLessEqual(tags, {"h2", "strong", "code", "sub", "br"}, tags)   # una <img> (GitHub la envuelve en un enlace) o un <a> se llevan el clic
+                heading, hint = re.fullmatch(r"<h2>(.*?)</h2>(.*)", summary, re.S).groups()   # el <h2> es lo que agranda el botón: <kbd> y <code> no escalan
+                self.assertIn(f"<strong>{html.escape(d.BUTTON_TEXT[lang])}</strong>", heading)
+                self.assertEqual(re.findall(r"<code>\[([A-Z]+)\]</code>", heading), ["BTC", "USDT"])   # orden de COINS
+                self.assertEqual(hint, f"<br><sub>{html.escape(d.HINT[lang])}</sub>")   # la pista queda fuera, con su cuerpo pequeño
 
     def test_el_summary_cambia_si_cambian_las_monedas(self):
         d.ADDRESSES.pop("usdt")
@@ -474,11 +475,13 @@ class Perfil(unittest.TestCase):
             self.assertNotIn("&nbsp;", line)       # un nbsp entre imágenes impediría que el segundo baje en un móvil estrecho
             self.assertNotIn(f"]({build.PAGES[lang].join(['./', ''])})", contact)      # la frase con enlace de texto ya no está duplicada
 
-    def test_el_resto_del_perfil_sigue_enlazando_a_la_pagina_unete(self):
+    def test_el_icono_de_estado_enlaza_a_la_pagina_unete_sin_enlaces_de_texto(self):
         build = self._build()
         for lang, name in build.FILES.items():
             text = (d.ROOT / name).read_text(encoding="utf-8")
-            self.assertIn(f"](./{build.PAGES[lang]})", text)          # el apartado «about» conserva su enlace
+            page = build.PAGES[lang]
+            self.assertIn(f'<a href="./{page}">', text[:text.index("## `$ ")])   # arriba: el icono «startup» enlaza a la página
+            self.assertNotIn(f"](./{page})", text)                              # la explicación vive en la página, no en un párrafo del README
 
     def test_readme_qr_y_kit_coinciden_con_direcciones_ini(self):
         # verify incluye el kit de los repos (../DONACIONES-REPOS) si existe; si no, solo README y QR del perfil

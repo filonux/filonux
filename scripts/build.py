@@ -138,7 +138,7 @@ CMD = {
     "contact": L(es="./contacto.sh", en="./contact.sh"),
 }
 
-# «Sobre mí» en 4 bloques; la **negrita** marca las frases clave (es Markdown normal, fuera de bloques HTML).
+# «Sobre mí»: un párrafo por elemento; la **negrita** marca las frases clave (es Markdown normal, fuera de bloques HTML).
 ABOUT = [
     L(es="Siempre me han interesado la tecnología, los medios de comunicación y la privacidad. Gran parte de mi carrera ha estado dedicada a investigar los avances tecnológicos que la humanidad ha ido incorporando en sus sociedades, y cómo estos la han ido transformando, para bien y para mal. Con el paso de los años y los sucesivos cambios, he aprendido a **usar la tecnología desde ángulos que no estaban previstos**, es decir, usar ese artefacto tecnológico de una nueva forma que sirva como solución ante una dificultad, problema o automatización. Porque las piezas para la solución estaban ahí, pero faltaba montar el puzzle completo para que la solución se hiciese realidad.",
       en="I've always been drawn to technology, media, and privacy. A large part of my career has been spent researching the technological advances humanity keeps weaving into its societies, and how they've reshaped it, for better and for worse. Over the years, through one change after another, I've learned to **look at technology from angles it wasn't originally built for**: taking a piece of tech and repurposing it to solve a difficulty, a problem, or something that needed automating. The pieces for the solution were already there, what was missing was putting the whole puzzle together to make it real."),
@@ -146,8 +146,6 @@ ABOUT = [
       en="That's one of my core lines of thinking: **incredible solutions can be built with very few resources**, if you know how to use them right. At the same time, that same KISS philosophy translates into **letting the user choose what they want** without that choice working against them later. These ideas are what have shaped how the tools I share here are designed. I build them this way because it's exactly what I would have needed as a kid, I remember opening a program in an unfamiliar language, full of technical jargon, menus, and options, and feeling completely overwhelmed, unsure what to do despite knowing countless things were possible."),
     L(es="Ese tipo de impedimentos son los que trato de solventar cuando diseño una solución; el proceso para llegar a ella es lo que más me motiva, pues **disfruto aprendiendo, explorando todo lo que desconozco** y me encanta mejorar lo que ya sé. Eso es justo lo que me guía en la vida. La programación, la IA y la automatización son otro modo que he encontrado para trasladar mis ideas a la realidad; al mismo tiempo, me han dado una actividad placentera en la que puedo pasar muchas horas concentrado.",
       en="Those kinds of obstacles are exactly what I try to solve when I design something; the process of getting there is what motivates me most, since **I love learning, exploring what I don't yet know**, and getting better at what I already know. That's what guides me in life. Programming, AI, and automation are another way I've found to turn my ideas into reality, and at the same time, they've given me an activity I genuinely enjoy, one I can lose many focused hours in."),
-    L(es="Y ahora quiero dar un paso más: voy a **fundar una startup** en torno a la privacidad, la seguridad, la inteligencia artificial, la automatización y la construcción de herramientas. Además de colaboraciones y oportunidades laborales, busco **aliados** para el *founding team*: personas con talento que entiendan el trabajo y las ideas que hay detrás de mis proyectos y compartan mi visión. Prefiero que el proceso sea personal: de tú a tú, sin CV ni bots que los clasifiquen, para que nos conozcamos. El porqué completo, en [Únete](./UNETE.md).",
-      en="And now, the next step: I'm going to **found a startup** around privacy, security, artificial intelligence, automation, and tool-building. Beyond collaborations and job opportunities, I'm looking for **allies** for the *founding team*: talented people who understand the work and the ideas behind my projects and share my vision. I'd rather keep the process personal: one-on-one, with no CVs piling up and no bots ranking them, so we can get to know each other. The full why is in [Join](./JOIN.md)."),
 ]
 
 COLS = L(es=('Herramienta', 'Qué hace'), en=('Tool', 'What it does'))
@@ -162,16 +160,33 @@ COL_PAD = L(es="&nbsp;" * 7, en="&nbsp;" * 14)
 # solo si la palabra se parte al final de línea, aunque quepa entera en la siguiente. Si una tabla se desplaza en
 # horizontal en el móvil, añade aquí la palabra que la ensancha.
 SOFT_HYPHEN = {
+    "acumulados": "acumu&shy;lados",
     "AutoHotkey": "Auto&shy;Hotkey",
-    "automatically": "automat&shy;ically",
-    "automáticamente": "automáti&shy;camente",
-    "automatizadas": "automati&shy;zadas",
     "configuración": "configura&shy;ción",
+    "confirmación": "confir&shy;mación",
+    "confirmation": "confir&shy;mation",
+    "contraseñas": "contra&shy;señas",
     "dependencias": "depen&shy;dencias",
     "dependencies": "depen&shy;dencies",
+    "documentados": "documen&shy;tados",
+    "documented": "docu&shy;mented",
+    "extensiones": "exten&shy;siones",
+    "incrementales": "incre&shy;mentales",
+    "independent": "indepen&shy;dent",
+    "independientes": "indepen&shy;dientes",
+    "manipulados": "mani&shy;pulados",
+    "marcadores": "marca&shy;dores",
+    "metapaquetes": "meta&shy;paquetes",
+    "microphone": "micro&shy;phone",
     "navegadores": "navega&shy;dores",
     "preinstalado": "preinsta&shy;lado",
-    "resincronización": "resincro&shy;nización",
+    "preinstalled": "pre&shy;installed",
+    "programadas": "progra&shy;madas",
+    "Randomizes": "Random&shy;izes",
+    "recuperación": "recupe&shy;ración",
+    "snapshots": "snap&shy;shots",
+    "sobrescribe": "sobres&shy;cribe",
+    "WireGuard": "Wire&shy;Guard",
 }
 
 
@@ -184,55 +199,55 @@ def soft(s):
 CATEGORIES = [
     cat("maintenance", L(es="Mantenimiento del sistema", en="System maintenance"), [
         tool("Autostart_Manager", "autostart-manager",
-             es="Un solo panel para ver y controlar todo lo que arranca solo —apps, servicios systemd y tareas cron— con una casilla por elemento y avisos antes de desactivar algo crítico.",
-             en="One panel to see and control everything that starts on its own — apps, systemd services, and cron jobs — with one checkbox per item and warnings before you disable anything critical."),
+             es="Un solo panel con buscador para activar o desactivar por lotes todo lo que arranca solo —apps, servicios systemd y tareas cron—. Lo crítico exige una confirmación aparte, las entradas del sistema nunca se reescriben y funciona en cualquier escritorio Linux, con instalación sin root.",
+             en="One searchable panel to enable or disable, in batches, everything that starts on its own — apps, systemd services, and cron jobs. Critical items need a separate confirmation, system entries are never rewritten, and it runs on any Linux desktop, installed without root."),
         tool("Mint-Doctor", "mint-doctor",
-             es="Revisa Linux Mint en busca de los problemas más habituales y los repara automáticamente, bajo tu aprobación en cada paso.",
-             en="Scans Linux Mint for the most common issues and fixes them automatically, with your approval at every step."),
+             es="Diagnostica y repara los fallos documentados de Linux Mint 22.3 —claves GPG, driver NVIDIA, kernels acumulados, Timeshift sin copias reales...—. Por defecto explica cada hallazgo y pregunta antes de actuar; admite modo simulación, que no cambia nada, y modo automático, apto para tareas programadas.",
+             en="Diagnoses and fixes the documented problems of Linux Mint 22.3 — GPG keys, NVIDIA driver, piled-up kernels, Timeshift with no real snapshots... By default it explains each finding and asks before acting; it also offers a dry-run mode that changes nothing and an unattended mode suited to scheduled tasks."),
     ]),
     cat("customization", L(es="Personalización y multimedia", en="Customization & multimedia"), [
         tool("Color-Mint", "color-mint",
-             es="Personaliza Cinnamon —temas, panel, escritorio, terminal y fuentes— desde una sola ventana, con copia de seguridad antes de cada cambio.",
-             en="Customizes Cinnamon — themes, panel, desktop, terminal, and fonts — from a single window, with a backup before every change."),
+             es="Personaliza Cinnamon —temas, panel, escritorio, terminal y fuentes— desde una sola ventana, con copia automática antes de cada «Aplicar». Lleva tu color de acento a cualquier tema y a las apps libadwaita, descarga temas de Cinnamon Spices y comparte presets como texto plano.",
+             en="Customizes Cinnamon — themes, panel, desktop, terminal, and fonts — from a single window, with an automatic backup before every Apply. Carries your accent color to any theme and to libadwaita apps, fetches themes from Cinnamon Spices, and shares presets as plain text."),
         tool("PhoneCam", "phonecam",
-             es="Usa la cámara y el micrófono de tu Android como webcam y micrófono de Linux por USB — 100% local y sin instalar nada en el móvil.",
-             en="Use your Android phone's camera and mic as a webcam and microphone on Linux over USB — 100% local, nothing to install on the phone."),
+             es="Usa la cámara y el micrófono de tu Android como webcam y micrófono de Linux por USB: 100% local y sin instalar nada en el móvil. Detecta el teléfono al conectarlo (con icono en la bandeja), gestiona su pantalla por ADB y descarga scrcpy verificado con SHA-256.",
+             en="Use your Android phone's camera and mic as a webcam and microphone on Linux over USB: 100% local, nothing to install on the phone. It detects the phone on connect (with a tray icon), manages its screen over ADB, and downloads scrcpy verified with SHA-256."),
     ]),
     cat("backups", L(es="Copias de seguridad y configuración", en="Backups & configuration"), [
         tool("Mint-Setup", "mint-setup",
-             es="Guarda la configuración de tu escritorio y tus apps —paneles, temas, Wi-Fi, Docker, LUKS...— y la restaura en una instalación nueva.",
-             en="Saves your desktop and app setup — panels, themes, Wi-Fi, Docker, LUKS... — and restores it on a fresh install."),
+             es="Guarda la configuración de Cinnamon y de tus apps —paneles, temas, Wi-Fi, Docker, cabeceras LUKS...— en 20 módulos que eliges uno a uno, la compara con tu sistema y la restaura en una instalación nueva, con copia de recuperación para archivos y cabeceras LUKS.",
+             en="Saves your Cinnamon and app setup — panels, themes, Wi-Fi, Docker, LUKS headers... — in 20 modules you pick one by one, compares it with your system, and restores it on a fresh install, keeping a recovery copy for files and LUKS headers."),
         tool("Simple-Backup", "simple-backup",
-             es="Copias de seguridad, resincronización de carpetas y tareas automatizadas, todo en un script de Bash.",
-             en="Backups, folder resyncing, and automated tasks, all in a single Bash script."),
+             es="Copias incrementales con rsync de tus carpetas a un disco externo: archivos reales, que abres desde cualquier PC. No borra nada por error, avisa de los fallos típicos y se adapta a FAT32, exFAT y NTFS. Programa copias con cron y añade snapshots de Timeshift.",
+             en="Incremental rsync backups of your folders to an external drive: real files you can open on any PC. Never deletes by accident, warns about typical mistakes, and adapts to FAT32, exFAT, and NTFS. Schedules backups with cron and adds Timeshift snapshots."),
     ]),
     cat("security", L(es="Seguridad y privacidad", en="Security & privacy"), [
         tool("Enkripta", "enkripta",
-             es="Cifra carpetas y archivos con AES-256, integrado en Nemo y el escritorio —doble clic, botón derecho— como parte del sistema.",
-             en="Encrypts folders and files with AES-256, built into Nemo and the desktop — double-click, right-click — as if part of the system."),
+             es="Cifra carpetas y archivos con AES-256, integrado en Nemo y el escritorio (doble clic, botón derecho). Cada vault admite varias contraseñas independientes que puedes añadir, cambiar o quitar sin volver a cifrar los datos, y rechaza vaults manipulados.",
+             en="Encrypts folders and files with AES-256, built into Nemo and the desktop (double-click, right-click). Each vault accepts several independent passwords you can add, change, or remove without re-encrypting the data, and tampered vaults are rejected."),
         tool("Browser-Cleaner", "browser-cleaner",
-             es="Limpia 14 navegadores distintos de la forma más simple, práctica y rápida posible.",
-             en="Cleans 14 different browsers in the simplest, most practical, and fastest way possible."),
+             es="Limpia 14 navegadores (también Flatpak y Snap) con seis tipos de limpieza, de la rápida a la profunda. Conserva siempre tus marcadores, contraseñas y extensiones, y calcula el espacio que liberará antes de pedirte confirmación.",
+             en="Cleans 14 browsers (Flatpak and Snap too) with six cleaning types, from quick to deep. Always keeps your bookmarks, passwords, and extensions, and calculates the space it will free before asking you to confirm."),
         tool("VPN-NetGuard", "vpn-netguard",
-             es="Kill switch, reconexión automática y anonimato de red para tu VPN en Linux, con instalación en 1 clic.",
-             en="Kill switch, auto-reconnect and network privacy for your Linux VPN, with one-click setup.",
+             es="Kill switch que corta el tráfico si la VPN falla, incluso al arrancar, y reconecta solo (también ante túneles zombi en WireGuard). Aleatoriza tu MAC en cada red, convive con los kill switch de otras VPN y funciona con panel, terminal o en servidores sin pantalla; se configura en 1 clic.",
+             en="Kill switch that cuts traffic if the VPN fails, even at boot, and reconnects on its own (zombie WireGuard tunnels included). Randomizes your MAC on every network, coexists with other VPNs' kill switches, and runs from a panel, a terminal, or a headless server; set up in 1 click.",
          name="VPN NetGuard"),
     ]),
     cat("software-files", L(es="Gestión de software y archivos", en="Software & file management"), [
         tool("MintApp_Remover", "mintapp-remover",
-             es="Desinstala de forma segura cualquier programa de Linux Mint, también el preinstalado, y limpia las dependencias huérfanas.",
-             en="Safely uninstalls any program on Linux Mint, preinstalled ones included, and cleans up orphaned dependencies."),
+             es="Desinstala programas —preinstalados, Flatpak y Snap incluidos— mostrando antes el plan real del gestor de paquetes y avisando si arrastraría metapaquetes. Limpia también dependencias huérfanas, cachés, registros y rastros de uso. Funciona con apt, dnf, pacman y zypper.",
+             en="Uninstalls programs — preinstalled, Flatpak, and Snap included — after showing the package manager's real plan and warning if it would drag along meta-packages. Also cleans orphaned dependencies, caches, logs, and traces of use. Works with apt, dnf, pacman, and zypper."),
         tool("Renombrador", "renombrador",
-             es="Renombra archivos y carpetas por lotes, con vista previa y opción de deshacer, desde la terminal o el botón derecho en Nemo.",
-             en="Batch-renames files and folders, with a preview and undo option, from the terminal or the right-click menu in Nemo."),
+             es="Renombra archivos y carpetas por lotes desde la terminal o el botón derecho de Nemo. Encadena métodos con vista previa, usa plantillas (16 listas para importar, con la fecha y hora de cada archivo) y deshace cualquiera de los últimos 20 lotes; nunca sobrescribe sin que lo pidas.",
+             en="Batch-renames files and folders from the terminal or Nemo's right-click menu. Chains methods with a preview, uses templates (16 ready to import, with each file's own date and time), and undoes any of the last 20 batches; never overwrites unless you ask."),
     ]),
     cat("development", L(es="Desarrollo", en="Development"), [
         tool("LinuxMint-Scripter", ("linuxmint-scripter", "linux-scripter"),
              es="Web de un solo archivo para generar y auditar scripts de Bash o Python con IA, con tu propia clave de API y sin servidor intermedio.",
              en="Single-file web app to generate and audit Bash or Python scripts with AI — your own API key, no middleman server."),
         tool("Bitacora-Dev", "devlog",
-             es="Conserva la historia y el contexto de un proyecto —versiones, decisiones, notas, pendientes— desde el navegador. Un asistente de IA opcional maneja todo el programa como lo harías tú, y un agente también puede controlarlo.",
-             en="Preserves a project's history and context — versions, decisions, notes, pending tasks — in the browser. An optional AI assistant operates the whole program just as you would, and an agent can control it too.",
+             es="Registra el porqué de cada cambio —versiones, decisiones, notas, pendientes y reversiones que conservan el historial— en un único archivo HTML, local y sin instalar. Una IA opcional, local o en la nube, analiza el historial y maneja todo el programa; un agente puede controlarlo por API.",
+             en="Records the why behind every change — versions, decisions, notes, pending tasks, and reverts that keep history — in a single local HTML file, nothing to install. An optional AI, local or cloud, analyzes the history and operates the whole app; an agent can control it through its API.",
          name=L(es="Bitácora Dev", en="Dev Log")),
     ]),
     cat("automation", L(es="Automatización e integración", en="Automation & integration"), [
@@ -240,8 +255,8 @@ CATEGORIES = [
              es="Convierte cualquier script en una app con icono propio e integración en el menú de Cinnamon o el escritorio.",
              en="Turns any script into an app with its own icon and integration into the Cinnamon menu or desktop."),
         tool("Mi-Lanzador", "mi-lanzador",
-             es="Secuencias de pasos que abren programas, webs o comandos, colocan ventanas, simulan clics y pulsan teclas — como una macro de AutoHotkey.",
-             en="Chained steps that open programs, web pages, or commands, arrange windows, and simulate clicks and keys — like an AutoHotkey macro."),
+             es="Encadena pasos que abren programas, webs o comandos, colocan ventanas y simulan clics y teclas —como una macro de AutoHotkey—. Cada acción es un acceso directo que la ejecuta con un clic, sin abrir la ventana. Permite probar cada paso antes de guardarlo y escribe sus datos de forma atómica.",
+             en="Chains steps that open programs, web pages, or commands, arrange windows, and simulate clicks and keys — like an AutoHotkey macro. Each action is a shortcut that runs it with one click, without opening the window. Lets you test each step before saving it and writes its data atomically."),
     ]),
 ]
 
@@ -300,8 +315,8 @@ STATS = [
      L(es="Lenguajes más usados por filonux", en="filonux's most used languages")),
 ]
 
-CONTACT = L(es="Abierto a roles como `AI Product Engineer`, `Founding AI Engineer` y afines — impacto social de la tecnología, construcción de producto o interacción humano-IA — además de colaboraciones.\n\n**Busco aliados para mi futura startup** de privacidad, seguridad, IA, automatización y herramientas. Si entiendes mi trabajo y las ideas que hay detrás de mis proyectos, escríbeme por correo o por Session: de tú a tú, sin CV ni formularios, hablamos.",
-      en="Open to roles like `AI Product Engineer`, `Founding AI Engineer`, and similar — tech's social impact, product building, or human-AI interaction — plus collabs.\n\n**I'm looking for allies for my future startup** in privacy, security, AI, automation, and tools. If you understand my work and the ideas behind my projects, write to me by email or Session: one-on-one, no CVs, no forms, we just talk.")
+CONTACT = L(es="Abierto a roles como `AI Product Engineer`, `Founding AI Engineer` y afines — impacto social de la tecnología, construcción de producto o interacción humano-IA — además de colaboraciones.\n\nMás allá de estos cargos, estoy abierto a **cualquier rol que implique resolver problemas con tecnología**.\n\n**Busco aliados para mi futura startup** de privacidad, seguridad, IA, automatización y herramientas. Si entiendes mi trabajo y las ideas que hay detrás de mis proyectos, escríbeme por correo o por Session: de tú a tú, sin CV ni formularios, hablamos.",
+      en="Open to roles like `AI Product Engineer`, `Founding AI Engineer`, and similar — tech's social impact, product building, or human-AI interaction — plus collabs.\n\nBeyond these titles, I'm open to **any role that involves solving problems with technology**.\n\n**I'm looking for allies for my future startup** in privacy, security, AI, automation, and tools. If you understand my work and the ideas behind my projects, write to me by email or Session: one-on-one, no CVs, no forms, we just talk.")
 
 TAGS = "`AI Tools` · `Local AI` · `MCP` · `Automation`"
 

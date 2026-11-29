@@ -358,9 +358,11 @@ def _head(lang):
 def _summary(lang, coins):
     """Texto del <summary>. Sin imágenes: GitHub envuelve cada <img> en un enlace, así que pulsar una imagen no despliega,
     y el triángulo nativo de <details> es diminuto y no admite estilos. Con texto, toda la línea es el área de clic.
-    <kbd> da el aspecto de tecla (se adapta al tema claro/oscuro); las monedas salen de direcciones.ini."""
+    Tamaño: GitHub descarta `style` y <kbd> fija 11 px, así que solo un encabezado agranda el texto. <h2> (24 px) da ≈ el
+    doble; GitHub lo admite dentro de <summary> sin línea inferior, y <code> hereda su cuerpo y se adapta al tema
+    claro/oscuro. La pista va fuera del encabezado, con su cuerpo pequeño. Las monedas salen de direcciones.ini."""
     tickers = " ".join(f"<code>[{c['ticker']}]</code>" for c, _ in coins)
-    return (f"<kbd>&ensp;<strong>{html.escape(BUTTON_TEXT[lang])}</strong>&ensp;</kbd>&ensp;{tickers}"
+    return (f"<h2><code>&ensp;<strong>{html.escape(BUTTON_TEXT[lang])}</strong>&ensp;</code>&ensp;{tickers}</h2>"
             f"<br><sub>{html.escape(HINT[lang])}</sub>")
 
 

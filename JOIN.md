@@ -54,11 +54,18 @@ I'm looking for awake, talented, motivated minds, able to put everything they ha
 
 My commitment is firm: I bring vision, all my abilities, product, research, direction, architecture, design, plans, and hands-on building. I need more talented people to make the project real:
 
-- **Security and applied cryptography**
+- **Cybersecurity and applied cryptography**
 - **AI and automation**
 - **Linux systems and packaging**
 - **UX and accessibility**
 - **Community, outreach, documentation, and translation**
+- **Psychology**
+- **Mathematics**
+- **Physics**
+- **Philosophy**
+- **Economics**
+- **Technology**
+- **Sociology**
 
 It's only a very general list, because the best resource will always be the human being with all their ingenuity; besides, a person is not just what they know today — what matters more is what they can know tomorrow. I don't care about your religion, your sex, or your culture. I'm only interested in your mind and in what we can build together.
 
