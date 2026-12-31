@@ -28,7 +28,7 @@ People are always asking how to change this or that, but they don't know what to
 
 These people are, for me, "Them": you can read the 22-point manifesto Palantir published in April 2026, a summary of the book by its CEO, Alex Karp, *The Technological Republic*. Amid so much megalomania, ethnocentrism, and ravings, we can see their message and goals clearly. Ours will be exactly the opposite. We will use exactly the same technology they do to confront them. Every action generates an equal and opposite reaction.
 
-Palantir's software has been embedded for a decade in the domestic intelligence service (the DGSI): since 2016, with the contract renewed in December 2025. We already know what that means: technology that is installed in a society for decades, shapes it and controls it, while a few powerful technocrats decide for everyone what we will live and be. Once inside, their software, like a virus, has embedded itself and become normalized; it is part of all the infrastructure it sits in, and the enormous effort needed to readapt all the equipment, train people, secure everything again, etc., will be a good excuse for it to stay that way for a long time. In June 2026, the French government announced it will replace it with the French company ChapsVision, but gradually: in the meantime, Palantir's software will remain in use.
+Palantir's software has been embedded for a decade in France's domestic intelligence service (the DGSI): since 2016, with the contract renewed in December 2025. We already know what that means: technology that is installed in a society for decades, shapes it and controls it, while a few powerful technocrats decide for everyone what we will live and be. Once inside, their software, like a virus, has embedded itself and become normalized; it is part of all the infrastructure it sits in, and the enormous effort needed to readapt all the equipment, train people, secure everything again, etc., will be a good excuse for it to stay that way for a long time. In June 2026, the French government announced it will replace it with the French company ChapsVision, but gradually: in the meantime, Palantir's software will remain in use.
 
 For all of this, we need forceful answers that point the way. We have the tools, the knowledge, and the technology to build a solution proportionate to the complex changes and challenges ahead.
 
@@ -68,6 +68,8 @@ My commitment is firm: I bring vision, all my abilities, product, research, dire
 - **Sociology**
 
 It's only a very general list, because the best resource will always be the human being with all their ingenuity; besides, a person is not just what they know today — what matters more is what they can know tomorrow. I don't care about your religion, your sex, or your culture. I'm only interested in your mind and in what we can build together.
+
+I'm also looking for another kind of ally: **investors**. The project is open to funding: if you share this vision and want to back it with capital, write to me and we'll talk one-on-one.
 
 ## Write to me
 

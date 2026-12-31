@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="420" viewBox="0 0 440 420" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" role="img" aria-labelledby="title">
+  <title id="title">Estadísticas de GitHub de filonux. Repos: 16, Estrellas: 787, Commits: 726, Seguidores: 71, Desde: 2026. Shell 43,7%, HTML 24,6%, JavaScript 21,8%, Python 9,8%</title>
+  <style>
+    .blink { animation: blink 1.1s step-end infinite }
+    @keyframes blink { 50% { opacity: 0 } }
+    .cv { transform-box: fill-box; transform-origin: 100% 50%; animation: 20s linear infinite }
+    .typer { animation: typer 20s linear infinite } @keyframes typer { 0%, 2.00% { transform: translateX(0); opacity: 1; animation-timing-function: steps(17, end) } 7.95% { transform: translateX(142.8px); opacity: 1 } 9.20%, 100% { transform: translateX(142.8px); opacity: 0 } }
+    .c0 { animation-name: k0 } @keyframes k0 { 0%, 2.00% { transform: scaleX(1); animation-timing-function: steps(17, end) } 7.95%, 100% { transform: scaleX(0) } }
+    .c1 { animation-name: k1 } @keyframes k1 { 0%, 9.70% { transform: scaleX(1); animation-timing-function: steps(12, end) } 11.95%, 100% { transform: scaleX(0) } }
+    .c2 { animation-name: k2 } @keyframes k2 { 0%, 12.35% { transform: scaleX(1); animation-timing-function: steps(14, end) } 13.19%, 100% { transform: scaleX(0) } }
+    .c3 { animation-name: k3 } @keyframes k3 { 0%, 13.44% { transform: scaleX(1); animation-timing-function: steps(14, end) } 14.28%, 100% { transform: scaleX(0) } }
+    .c4 { animation-name: k4 } @keyframes k4 { 0%, 14.53% { transform: scaleX(1); animation-timing-function: steps(14, end) } 15.93%, 100% { transform: scaleX(0) } }
+    .c5 { animation-name: k5 } @keyframes k5 { 0%, 16.18% { transform: scaleX(1); animation-timing-function: steps(15, end) } 17.68%, 100% { transform: scaleX(0) } }
+    .c6 { animation-name: k6 } @keyframes k6 { 0%, 17.93% { transform: scaleX(1); animation-timing-function: steps(15, end) } 19.43%, 100% { transform: scaleX(0) } }
+    .c7 { animation-name: k7 } @keyframes k7 { 0%, 19.68% { transform: scaleX(1); animation-timing-function: steps(14, end) } 21.08%, 100% { transform: scaleX(0) } }
+    .c8 { animation-name: k8 } @keyframes k8 { 0%, 21.33% { transform: scaleX(1); animation-timing-function: steps(16, end) } 22.93%, 100% { transform: scaleX(0) } }
+    .c9 { animation-name: k9 } @keyframes k9 { 0%, 23.18% { transform: scaleX(1); animation-timing-function: steps(11, end) } 23.84%, 100% { transform: scaleX(0) } }
+    .c10 { animation-name: k10 } @keyframes k10 { 0%, 24.09% { transform: scaleX(1); animation-timing-function: steps(32, end) } 25.59%, 100% { transform: scaleX(0) } }
+    .c11 { animation-name: k11 } @keyframes k11 { 0%, 25.84% { transform: scaleX(1); animation-timing-function: steps(32, end) } 27.34%, 100% { transform: scaleX(0) } }
+    .c12 { animation-name: k12 } @keyframes k12 { 0%, 27.59% { transform: scaleX(1); animation-timing-function: steps(32, end) } 29.09%, 100% { transform: scaleX(0) } }
+    .c13 { animation-name: k13 } @keyframes k13 { 0%, 29.34% { transform: scaleX(1); animation-timing-function: steps(32, end) } 30.84%, 100% { transform: scaleX(0) } }
+    .c14 { animation-name: k14 } @keyframes k14 { 0%, 31.09% { transform: scaleX(1); animation-timing-function: steps(1, end) } 31.14%, 100% { transform: scaleX(0) } }
+    .c15 { animation-name: k15 } @keyframes k15 { 0%, 31.54% { transform: scaleX(1); animation-timing-function: steps(1, end) } 31.59%, 100% { transform: scaleX(0) } }
+    .c16 { animation-name: k16 } @keyframes k16 { 0%, 31.99% { transform: scaleX(1); animation-timing-function: steps(7, end) } 34.99%, 100% { transform: scaleX(0) } }
+    .c17 { animation-name: k17 } @keyframes k17 { 0%, 35.39% { transform: scaleX(1); animation-timing-function: steps(1, end) } 35.44%, 100% { transform: scaleX(0) } }
+    @media (prefers-reduced-motion: reduce) { .blink { animation: none } .cv, .typer { display: none } }
+  </style>
+  <defs>
+    <clipPath id="card">
+      <rect x="1" y="1" width="438" height="418" rx="14" ry="14"/>
+    </clipPath>
+  </defs>
+  <rect x="1" y="1" width="438" height="418" rx="14" ry="14" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <g clip-path="url(#card)">
+    <rect x="0" y="0" width="440" height="32" fill="#161b22"/>
+    <line x1="0" y1="32" x2="440" y2="32" stroke="#30363d" stroke-width="1"/>
+    <circle cx="20" cy="16" r="5" fill="#ff5f56"/>
+    <circle cx="38" cy="16" r="5" fill="#ffbd2e"/>
+    <circle cx="56" cy="16" r="5" fill="#27c93f"/>
+  </g>
+  <text x="220" y="20" fill="#8b949e" font-size="12" text-anchor="middle" xml:space="preserve" textLength="100.8" lengthAdjust="spacing">filonux@nix: ~</text>
+  <text x="20" y="56" fill="#7ee787" xml:space="preserve" textLength="117.6" lengthAdjust="spacing">filonux@nix:~$</text><text x="146" y="56" fill="#c9d1d9" xml:space="preserve" textLength="142.8" lengthAdjust="spacing">./estadisticas.sh</text>
+  <defs><filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
+  <path d="M28 108h16v8h-16zM36 116h16v8h-16zM44 124h16v8h-16zM52 132h16v8h-16zM60 140h16v8h-16zM52 148h16v8h-16zM44 156h16v8h-16zM36 164h16v8h-16zM28 172h16v8h-16z" fill="#7ee787" opacity="0.5" filter="url(#bloom)"/><path d="M28 108h16v8h-16zM36 116h16v8h-16zM44 124h16v8h-16zM52 132h16v8h-16zM60 140h16v8h-16zM52 148h16v8h-16zM44 156h16v8h-16zM36 164h16v8h-16zM28 172h16v8h-16z" fill="#7ee787" shape-rendering="crispEdges"/>
+  <g class="blink"><path d="M84 172h40v8h-40z" fill="#e3b341" opacity="0.5" filter="url(#bloom)"/><path d="M84 172h40v8h-40z" fill="#e3b341" shape-rendering="crispEdges"/></g>
+  <text x="156" y="88" fill="#7ee787" font-weight="700" xml:space="preserve" textLength="117.6" lengthAdjust="spacing">filonux@github</text>
+  <text x="156" y="104" fill="#8b949e" xml:space="preserve" textLength="117.6" lengthAdjust="spacing">--------------</text>
+  <text x="156" y="126" fill="#e3b341" xml:space="preserve" textLength="50.4" lengthAdjust="spacing">Repos:</text>
+  <text x="256.8" y="126" fill="#c9d1d9" xml:space="preserve" textLength="16.8" lengthAdjust="spacing">16</text>
+  <text x="156" y="147" fill="#e3b341" xml:space="preserve" textLength="84" lengthAdjust="spacing">Estrellas:</text>
+  <text x="256.8" y="147" fill="#c9d1d9" xml:space="preserve" textLength="25.2" lengthAdjust="spacing">787</text>
+  <text x="156" y="168" fill="#e3b341" xml:space="preserve" textLength="67.2" lengthAdjust="spacing">Commits:</text>
+  <text x="256.8" y="168" fill="#c9d1d9" xml:space="preserve" textLength="25.2" lengthAdjust="spacing">726</text>
+  <text x="156" y="189" fill="#e3b341" xml:space="preserve" textLength="92.4" lengthAdjust="spacing">Seguidores:</text>
+  <text x="256.8" y="189" fill="#c9d1d9" xml:space="preserve" textLength="16.8" lengthAdjust="spacing">71</text>
+  <text x="156" y="210" fill="#e3b341" xml:space="preserve" textLength="50.4" lengthAdjust="spacing">Desde:</text>
+  <text x="256.8" y="210" fill="#c9d1d9" xml:space="preserve" textLength="33.6" lengthAdjust="spacing">2026</text>
+  <text x="20" y="246" fill="#8b949e" xml:space="preserve" textLength="92.4" lengthAdjust="spacing"># lenguajes</text>
+  <text x="20" y="268" fill="#c9d1d9" xml:space="preserve" textLength="42" lengthAdjust="spacing">Shell</text>
+  <rect x="124" y="258" width="228" height="9" rx="2" fill="#161b22"/>
+  <rect x="124" y="258" width="228.0" height="9" rx="2" fill="#7ee787"/>
+  <text x="369.6" y="268" fill="#8b949e" xml:space="preserve" textLength="50.4" lengthAdjust="spacing">43,7 %</text>
+  <text x="20" y="290" fill="#c9d1d9" xml:space="preserve" textLength="33.6" lengthAdjust="spacing">HTML</text>
+  <rect x="124" y="280" width="228" height="9" rx="2" fill="#161b22"/>
+  <rect x="124" y="280" width="128.4" height="9" rx="2" fill="#7ee787"/>
+  <text x="369.6" y="290" fill="#8b949e" xml:space="preserve" textLength="50.4" lengthAdjust="spacing">24,6 %</text>
+  <text x="20" y="312" fill="#c9d1d9" xml:space="preserve" textLength="84" lengthAdjust="spacing">JavaScript</text>
+  <rect x="124" y="302" width="228" height="9" rx="2" fill="#161b22"/>
+  <rect x="124" y="302" width="113.8" height="9" rx="2" fill="#7ee787"/>
+  <text x="369.6" y="312" fill="#8b949e" xml:space="preserve" textLength="50.4" lengthAdjust="spacing">21,8 %</text>
+  <text x="20" y="334" fill="#c9d1d9" xml:space="preserve" textLength="50.4" lengthAdjust="spacing">Python</text>
+  <rect x="124" y="324" width="228" height="9" rx="2" fill="#161b22"/>
+  <rect x="124" y="324" width="51.2" height="9" rx="2" fill="#7ee787"/>
+  <text x="378" y="334" fill="#8b949e" xml:space="preserve" textLength="42" lengthAdjust="spacing">9,8 %</text>
+  <text x="310" y="372" fill="#8b949e" xml:space="preserve" textLength="16.8" lengthAdjust="spacing">--</text>
+  <path transform="translate(339.2 357) scale(0.19) translate(-180 -67)" d="M200 67h40v5h-40zM215 72h10v10h-10zM205 82h30v5h-30zM195 87h50v5h-50zM190 92h15v5h-15zM215 92h10v50h-10zM235 92h15v5h-15zM185 97h15v5h-15zM240 97h15v5h-15zM185 102h10v5h-10zM245 102h10v5h-10zM180 107h10v20h-10zM250 107h10v20h-10zM185 127h10v5h-10zM245 127h10v5h-10zM185 132h15v5h-15zM240 132h15v5h-15zM190 137h15v5h-15zM235 137h15v5h-15zM195 142h50v5h-50zM205 147h30v5h-30zM215 152h10v10h-10zM200 162h40v5h-40z" fill="#e3b341"/>
+  <text x="361.2" y="372" fill="#e3b341" font-weight="700" xml:space="preserve" textLength="58.8" lengthAdjust="spacing">Filonux</text>
+  <text x="20" y="400" fill="#7ee787" xml:space="preserve" textLength="117.6" lengthAdjust="spacing">filonux@nix:~$</text>
+  <rect class="blink" x="146" y="387.5" width="9" height="15" fill="#7ee787"/>
+  <rect class="cv c0" transform="scale(0 1)" x="145.5" y="42" width="143.8" height="19" fill="#0d1117"/>
+  <rect class="cv c1" transform="scale(0 1)" x="16" y="96" width="120" height="96" fill="#0d1117"/>
+  <rect class="cv c2" transform="scale(0 1)" x="155.5" y="74" width="118.6" height="19" fill="#0d1117"/>
+  <rect class="cv c3" transform="scale(0 1)" x="155.5" y="90" width="118.6" height="19" fill="#0d1117"/>
+  <rect class="cv c4" transform="scale(0 1)" x="155.5" y="112" width="118.6" height="19" fill="#0d1117"/>
+  <rect class="cv c5" transform="scale(0 1)" x="155.5" y="133" width="127" height="19" fill="#0d1117"/>
+  <rect class="cv c6" transform="scale(0 1)" x="155.5" y="154" width="127" height="19" fill="#0d1117"/>
+  <rect class="cv c7" transform="scale(0 1)" x="155.5" y="175" width="118.6" height="19" fill="#0d1117"/>
+  <rect class="cv c8" transform="scale(0 1)" x="155.5" y="196" width="135.4" height="19" fill="#0d1117"/>
+  <rect class="cv c9" transform="scale(0 1)" x="19.5" y="232" width="93.4" height="19" fill="#0d1117"/>
+  <rect class="cv c10" transform="scale(0 1)" x="19.5" y="254" width="401.5" height="19" fill="#0d1117"/>
+  <rect class="cv c11" transform="scale(0 1)" x="19.5" y="276" width="401.5" height="19" fill="#0d1117"/>
+  <rect class="cv c12" transform="scale(0 1)" x="19.5" y="298" width="401.5" height="19" fill="#0d1117"/>
+  <rect class="cv c13" transform="scale(0 1)" x="19.5" y="320" width="401.5" height="19" fill="#0d1117"/>
+  <rect class="cv c14" transform="scale(0 1)" x="309" y="356" width="18.8" height="21" fill="#0d1117"/>
+  <rect class="cv c15" transform="scale(0 1)" x="338.2" y="355" width="18" height="23" fill="#0d1117"/>
+  <rect class="cv c16" transform="scale(0 1)" x="360.7" y="358" width="59.8" height="19" fill="#0d1117"/>
+  <rect class="cv c17" transform="scale(0 1)" x="19.5" y="386" width="137" height="19" fill="#0d1117"/>
+  <g class="typer" opacity="0"><rect x="146" y="43.5" width="9" height="15" fill="#7ee787"/></g>
+</svg>

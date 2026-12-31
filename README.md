@@ -4,7 +4,7 @@
   <img src="./assets/banner2.svg" width="480" alt="FILONUX TOOLS">
 </p>
 
-<h3 align="center">Philosopher of Technology &amp; Builder</h3>
+<h3 align="center">Philosopher of Technology, Systems Architect &amp; Builder</h3>
 
 <p align="center"><strong>BA in Philosophy</strong><br><strong>MA in Theoretical and Practical Philosophy: Logic, History and Philosophy of Science</strong></p>
 
@@ -26,62 +26,124 @@ Those kinds of obstacles are exactly what I try to solve when I design something
 
 ### <img src="./assets/icons/maintenance.svg" width="22" height="22" align="absmiddle" alt=""> System maintenance
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tool&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
-|:---:|:---|
-| [<img src="./assets/icons/autostart-manager.png" width="28" height="28" alt=""><br>**Autostart_Manager**](https://github.com/filonux/Autostart_Manager) | One searchable panel to enable or disable, in batches, everything that starts on its own — apps, systemd services, and cron jobs. Critical items need a separate confir&shy;mation, system entries are never rewritten, and it runs on any Linux desktop, installed without root. |
-| [<img src="./assets/icons/mint-doctor.png" width="28" height="28" alt=""><br>**Mint-Doctor**](https://github.com/filonux/Mint-Doctor) | Diagnoses and fixes the docu&shy;mented problems of Linux Mint 22.3 — GPG keys, NVIDIA driver, piled-up kernels, Timeshift with no real snap&shy;shots... By default it explains each finding and asks before acting; it also offers a dry-run mode that changes nothing and an unattended mode suited to scheduled tasks. |
+<table>
+<tr><td>
+<a href="https://github.com/filonux/Autostart_Manager"><img src="./assets/icons/autostart-manager.png" width="28" height="28" align="absmiddle" alt=""> <strong>Autostart_Manager</strong></a><br>
+One searchable panel to enable or disable, in batches, everything that starts on its own — apps, systemd services, and cron jobs. Critical items need a separate confirmation, system entries are never rewritten, and it runs on any Linux desktop, installed without root.
+</td></tr>
+<tr><td>
+<a href="https://github.com/filonux/Mint-Doctor"><img src="./assets/icons/mint-doctor.png" width="28" height="28" align="absmiddle" alt=""> <strong>Mint-Doctor</strong></a><br>
+Diagnoses and fixes the documented problems of Linux Mint 22.3 — GPG keys, NVIDIA driver, piled-up kernels, Timeshift with no real snapshots... By default it explains each finding and asks before acting; it also offers a dry-run mode that changes nothing and an unattended mode suited to scheduled tasks.
+</td></tr>
+</table>
 
 ### <img src="./assets/icons/customization.svg" width="22" height="22" align="absmiddle" alt=""> Customization & multimedia
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tool&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
-|:---:|:---|
-| [<img src="./assets/icons/color-mint.png" width="28" height="28" alt=""><br>**Color-Mint**](https://github.com/filonux/Color-Mint) | Customizes Cinnamon — themes, panel, desktop, terminal, and fonts — from a single window, with an automatic backup before every Apply. Carries your accent color to any theme and to libadwaita apps, fetches themes from Cinnamon Spices, and shares presets as plain text. |
-| [<img src="./assets/icons/phonecam.png" width="28" height="28" alt=""><br>**PhoneCam**](https://github.com/filonux/PhoneCam) | Use your Android phone's camera and mic as a webcam and micro&shy;phone on Linux over USB: 100% local, nothing to install on the phone. It detects the phone on connect (with a tray icon), manages its screen over ADB, and downloads scrcpy verified with SHA-256. |
+<table>
+<tr><td>
+<a href="https://github.com/filonux/Color-Mint"><img src="./assets/icons/color-mint.png" width="28" height="28" align="absmiddle" alt=""> <strong>Color-Mint</strong></a><br>
+Customizes Cinnamon — themes, panel, desktop, terminal, and fonts — from a single window, with an automatic backup before every Apply. Carries your accent color to any theme and to libadwaita apps, fetches themes from Cinnamon Spices, and shares presets as plain text.
+</td></tr>
+<tr><td>
+<a href="https://github.com/filonux/PhoneCam"><img src="./assets/icons/phonecam.png" width="28" height="28" align="absmiddle" alt=""> <strong>PhoneCam</strong></a><br>
+Use your Android phone's camera and mic as a webcam and microphone on Linux over USB: 100% local, nothing to install on the phone. It detects the phone on connect (with a tray icon), manages its screen over ADB, and downloads scrcpy verified with SHA-256.
+</td></tr>
+</table>
 
 ### <img src="./assets/icons/backups.svg" width="22" height="22" align="absmiddle" alt=""> Backups & configuration
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tool&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
-|:---:|:---|
-| [<img src="./assets/icons/mint-setup.png" width="28" height="28" alt=""><br>**Mint-Setup**](https://github.com/filonux/Mint-Setup) | Saves your Cinnamon and app setup — panels, themes, Wi-Fi, Docker, LUKS headers... — in 20 modules you pick one by one, compares it with your system, and restores it on a fresh install, keeping a recovery copy for files and LUKS headers. |
-| [<img src="./assets/icons/simple-backup.png" width="28" height="28" alt=""><br>**Simple-Backup**](https://github.com/filonux/Simple-Backup) | Incremental rsync backups of your folders to an external drive: real files you can open on any PC. Never deletes by accident, warns about typical mistakes, and adapts to FAT32, exFAT, and NTFS. Schedules backups with cron and adds Timeshift snap&shy;shots. |
+<table>
+<tr><td>
+<a href="https://github.com/filonux/Mint-Setup"><img src="./assets/icons/mint-setup.png" width="28" height="28" align="absmiddle" alt=""> <strong>Mint-Setup</strong></a><br>
+Saves your Cinnamon and app setup — panels, themes, Wi-Fi, Docker, LUKS headers... — in 20 modules you pick one by one, compares it with your system, and restores it on a fresh install, keeping a recovery copy for files and LUKS headers.
+</td></tr>
+<tr><td>
+<a href="https://github.com/filonux/Simple-Backup"><img src="./assets/icons/simple-backup.png" width="28" height="28" align="absmiddle" alt=""> <strong>Simple-Backup</strong></a><br>
+Incremental rsync backups of your folders to an external drive: real files you can open on any PC. Never deletes by accident, warns about typical mistakes, and adapts to FAT32, exFAT, and NTFS. Schedules backups with cron and adds Timeshift snapshots.
+</td></tr>
+</table>
 
 ### <img src="./assets/icons/security.svg" width="22" height="22" align="absmiddle" alt=""> Security & privacy
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tool&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
-|:---:|:---|
-| [<img src="./assets/icons/enkripta.svg" width="28" height="28" alt=""><br>**Enkripta**](https://github.com/filonux/Enkripta) | Encrypts folders and files with AES-256, built into Nemo and the desktop (double-click, right-click). Each vault accepts several indepen&shy;dent passwords you can add, change, or remove without re-encrypting the data, and tampered vaults are rejected. |
-| [<img src="./assets/icons/browser-cleaner.png" width="28" height="28" alt=""><br>**Browser-Cleaner**](https://github.com/filonux/Browser-Cleaner) | Cleans 14 browsers (Flatpak and Snap too) with six cleaning types, from quick to deep. Always keeps your bookmarks, passwords, and extensions, and calculates the space it will free before asking you to confirm. |
-| [<img src="./assets/icons/vpn-netguard.svg" width="28" height="28" alt=""><br>**VPN NetGuard**](https://github.com/filonux/VPN-NetGuard) | Kill switch that cuts traffic if the VPN fails, even at boot, and reconnects on its own (zombie Wire&shy;Guard tunnels included). Random&shy;izes your MAC on every network, coexists with other VPNs' kill switches, and runs from a panel, a terminal, or a headless server; set up in 1 click. |
+<table>
+<tr><td>
+<a href="https://github.com/filonux/Enkripta"><img src="./assets/icons/enkripta.svg" width="28" height="28" align="absmiddle" alt=""> <strong>Enkripta</strong></a><br>
+Encrypts folders and files with AES-256, built into Nemo and the desktop (double-click, right-click). Each vault accepts several independent passwords you can add, change, or remove without re-encrypting the data, and tampered vaults are rejected.
+</td></tr>
+<tr><td>
+<a href="https://github.com/filonux/Browser-Cleaner"><img src="./assets/icons/browser-cleaner.png" width="28" height="28" align="absmiddle" alt=""> <strong>Browser-Cleaner</strong></a><br>
+Cleans 14 browsers (Flatpak and Snap too) with six cleaning types, from quick to deep. Always keeps your bookmarks, passwords, and extensions, and calculates the space it will free before asking you to confirm.
+</td></tr>
+<tr><td>
+<a href="https://github.com/filonux/VPN-NetGuard"><img src="./assets/icons/vpn-netguard.svg" width="28" height="28" align="absmiddle" alt=""> <strong>VPN NetGuard</strong></a><br>
+Kill switch that cuts traffic if the VPN fails, even at boot, and reconnects on its own (zombie WireGuard tunnels included). Randomizes your MAC on every network, coexists with other VPNs' kill switches, and runs from a panel, a terminal, or a headless server; set up in 1 click.
+</td></tr>
+</table>
 
 ### <img src="./assets/icons/software-files.svg" width="22" height="22" align="absmiddle" alt=""> Software & file management
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tool&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
-|:---:|:---|
-| [<img src="./assets/icons/mintapp-remover.png" width="28" height="28" alt=""><br>**MintApp_Remover**](https://github.com/filonux/MintApp_Remover) | Uninstalls programs — pre&shy;installed, Flatpak, and Snap included — after showing the package manager's real plan and warning if it would drag along meta-packages. Also cleans orphaned depen&shy;dencies, caches, logs, and traces of use. Works with apt, dnf, pacman, and zypper. |
-| [<img src="./assets/icons/renombrador.png" width="28" height="28" alt=""><br>**Renombrador**](https://github.com/filonux/Renombrador) | Batch-renames files and folders from the terminal or Nemo's right-click menu. Chains methods with a preview, uses templates (16 ready to import, with each file's own date and time), and undoes any of the last 20 batches; never overwrites unless you ask. |
+<table>
+<tr><td>
+<a href="https://github.com/filonux/MintApp_Remover"><img src="./assets/icons/mintapp-remover.png" width="28" height="28" align="absmiddle" alt=""> <strong>MintApp_Remover</strong></a><br>
+Uninstalls programs — preinstalled, Flatpak, and Snap included — after showing the package manager's real plan and warning if it would drag along meta-packages. Also cleans orphaned dependencies, caches, logs, and traces of use. Works with apt, dnf, pacman, and zypper.
+</td></tr>
+<tr><td>
+<a href="https://github.com/filonux/Renombrador"><img src="./assets/icons/renombrador.png" width="28" height="28" align="absmiddle" alt=""> <strong>Renombrador</strong></a><br>
+Batch-renames files and folders from the terminal or Nemo's right-click menu. Chains methods with a preview, uses templates (16 ready to import, with each file's own date and time), and undoes any of the last 20 batches; never overwrites unless you ask.
+</td></tr>
+</table>
 
 ### <img src="./assets/icons/development.svg" width="22" height="22" align="absmiddle" alt=""> Development
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tool&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
-|:---:|:---|
-| [<img src="./assets/icons/linuxmint-scripter.png" width="28" height="28" alt=""> <img src="./assets/icons/linux-scripter.png" width="28" height="28" alt=""><br>**LinuxMint-Scripter**](https://github.com/filonux/LinuxMint-Scripter) | Single-file web app to generate and audit Bash or Python scripts with AI — your own API key, no middleman server. |
-| [<img src="./assets/icons/devlog.svg" width="28" height="28" alt=""><br>**Dev Log**](https://github.com/filonux/Bitacora-Dev) | Records the why behind every change — versions, decisions, notes, pending tasks, and reverts that keep history — in a single local HTML file, nothing to install. An optional AI, local or cloud, analyzes the history and operates the whole app; an agent can control it through its API. |
+<table>
+<tr><td>
+<a href="https://github.com/filonux/LinuxMint-Scripter"><img src="./assets/icons/linuxmint-scripter.png" width="28" height="28" align="absmiddle" alt=""> <img src="./assets/icons/linux-scripter.png" width="28" height="28" align="absmiddle" alt=""> <strong>LinuxMint-Scripter</strong></a><br>
+AI script workshop in a single HTML file, for Linux Mint and other distros: write, audit, explain, and deploy in 13 languages plus HTML, with a local model or your own API key, and never runs your scripts. Comes with an agentic plan, skills, workflows, and agent control. Teams up with Dev Log, which holds each project's memory, and with Scriptya, which installs and launches what you write.
+</td></tr>
+<tr><td>
+<a href="https://github.com/filonux/Bitacora-Dev"><img src="./assets/icons/devlog.svg" width="28" height="28" align="absmiddle" alt=""> <strong>Dev Log</strong></a><br>
+Records the why behind every change — versions, decisions, notes, pending tasks, and reverts that keep history — in a single local HTML file, nothing to install. An optional AI, local or cloud, analyzes the history and operates the whole app; an agent can control it through its API.
+</td></tr>
+</table>
 
 ### <img src="./assets/icons/automation.svg" width="22" height="22" align="absmiddle" alt=""> Automation & integration
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tool&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
-|:---:|:---|
-| [<img src="./assets/icons/scriptya.png" width="28" height="28" alt=""><br>**Scriptya**](https://github.com/filonux/Scriptya) | Turns any script into an app with its own icon and integration into the Cinnamon menu or desktop. |
-| [<img src="./assets/icons/mi-lanzador.svg" width="28" height="28" alt=""><br>**Mi-Lanzador**](https://github.com/filonux/Mi-Lanzador) | Chains steps that open programs, web pages, or commands, arrange windows, and simulate clicks and keys — like an Auto&shy;Hotkey macro. Each action is a shortcut that runs it with one click, without opening the window. Lets you test each step before saving it and writes its data atomically. |
+<table>
+<tr><td>
+<a href="https://github.com/filonux/Scriptya"><img src="./assets/icons/scriptya.png" width="28" height="28" align="absmiddle" alt=""> <strong>Scriptya</strong></a><br>
+Menu and launcher for your scripts: keeps your folder structure, finds and runs them, and turns any of them into an app with its own icon in the Cinnamon menu or on the desktop. Supports 21 languages, from Bash and Python to Rust, C++, and Java; integrates with Nemo and is ready for AI agents. Receives your scripts from LinuxMint Scripter and turns both it and Dev Log into apps.
+</td></tr>
+<tr><td>
+<a href="https://github.com/filonux/Mi-Lanzador"><img src="./assets/icons/mi-lanzador.svg" width="28" height="28" align="absmiddle" alt=""> <strong>Mi-Lanzador</strong></a><br>
+Chains steps that open programs, web pages, or commands, arrange windows, and simulate clicks and keys — like an AutoHotkey macro. Each action is a shortcut that runs it with one click, without opening the window. Lets you test each step before saving it and writes its data atomically.
+</td></tr>
+</table>
+
+<p align="center">
+  <img src="./assets/soon-en.svg" width="480" alt="More tools coming soon...">
+</p>
 
 ## `$ cat stack.txt`
 
 <p align="center">
   <img src="https://img.shields.io/badge/-Bash-4EAA25?style=flat-square&amp;logo=gnubash&amp;logoColor=white" alt="Bash">
   <img src="https://img.shields.io/badge/-Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/-JavaScript-F7DF1E?style=flat-square&amp;logo=javascript&amp;logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/-TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/-HTML5-E34F26?style=flat-square&amp;logo=html5&amp;logoColor=white" alt="HTML5">
   <img src="https://img.shields.io/badge/-CSS3-1572B6?style=flat-square&amp;logo=css&amp;logoColor=white" alt="CSS3">
-  <img src="https://img.shields.io/badge/-JavaScript-F7DF1E?style=flat-square&amp;logo=javascript&amp;logoColor=black" alt="JavaScript">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/-Go-00ADD8?style=flat-square&amp;logo=go&amp;logoColor=white" alt="Go">
+  <img src="https://img.shields.io/badge/-Rust-B7410E?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust">
+  <img src="https://img.shields.io/badge/-C-A8B9CC?style=flat-square&amp;logo=c&amp;logoColor=black" alt="C">
+  <img src="https://img.shields.io/badge/-C%2B%2B-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++">
+  <img src="https://img.shields.io/badge/-Java-ED8B00?style=flat-square&amp;logo=openjdk&amp;logoColor=white" alt="Java">
+  <img src="https://img.shields.io/badge/-PHP-777BB4?style=flat-square&amp;logo=php&amp;logoColor=white" alt="PHP">
+  <img src="https://img.shields.io/badge/-Perl-0073A1?style=flat-square&amp;logo=perl&amp;logoColor=white" alt="Perl">
+  <img src="https://img.shields.io/badge/-Ruby-CC342D?style=flat-square&amp;logo=ruby&amp;logoColor=white" alt="Ruby">
+  <img src="https://img.shields.io/badge/-Lua-000080?style=flat-square&amp;logo=lua&amp;logoColor=white" alt="Lua">
 </p>
 
 <p align="center">
@@ -106,8 +168,7 @@ Those kinds of obstacles are exactly what I try to solve when I design something
 ## `$ ./stats.sh`
 
 <p align="center">
-  <img src="https://github-stats-extended.vercel.app/api?username=filonux&amp;show_icons=true&amp;hide_border=true&amp;bg_color=0D1117&amp;title_color=7EE787&amp;icon_color=E3B341&amp;text_color=C9D1D9" alt="filonux's GitHub stats">
-  <img src="https://github-stats-extended.vercel.app/api/top-langs/?username=filonux&amp;layout=compact&amp;hide_border=true&amp;bg_color=0D1117&amp;title_color=7EE787&amp;text_color=C9D1D9" alt="filonux's most used languages">
+  <img src="./assets/stats-en.svg" width="480" alt="filonux's GitHub stats">
 </p>
 
 <!-- donate:start -->

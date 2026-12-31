@@ -9,7 +9,8 @@ Además de los dos README, rellena el bloque de contacto de JOIN.md y UNETE.md (
 Solo biblioteca estándar. Edita DATOS y vuelve a ejecutar; no edites los README a mano.
 Imágenes (ya ligeras; este script no las genera): iconos de herramientas en assets/icons/<id>.png|svg
 (64 px, se muestran a 28), iconos de estado y categoría en assets/icons/*.svg y el botón de correo assets/email.svg.
-Los botones «Únete» / «Join» (assets/join-es.svg y assets/join-en.svg) sí los genera este script, de la misma tabla de textos.
+Los botones «Únete» / «Join» (assets/join-<idioma>.svg) y la tarjeta «pronto» (assets/soon-<idioma>.svg) sí los genera este
+script, de la misma tabla de textos; las de estadísticas (assets/stats-<idioma>.svg), scripts/stats.py.
 """
 import re
 import struct
@@ -19,6 +20,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 sys.dont_write_bytecode = True  # antes de importar donate: no se crea scripts/__pycache__/ y el repo no necesita .gitignore
+
+import termcard  # scripts/termcard.py: carrocería de terminal y efecto de escritura de las tarjetas SVG
 
 try:  # scripts/donate.py: sección «./donar.sh». Vacía mientras scripts/direcciones.ini esté vacío.
     import donate
@@ -61,7 +64,7 @@ def tool_icon(name):
     f = next(iter(sorted((ROOT / "assets/icons").glob(f"{name}.*"))), None)
     if f is None:
         raise SystemExit(f"falta assets/icons/{name}.png|svg")
-    return img(f"./assets/icons/{f.name}", width=28, height=28)
+    return img(f"./assets/icons/{f.name}", width=28, height=28, align="absmiddle")
 
 
 def screen_width(fname):
@@ -107,8 +110,8 @@ BANNER = "./assets/banner2.svg"
 BANNER_WIDTH = 480
 
 # Presentación en tres niveles: rol (h3) → estudios (negrita: grado y máster, cada uno en su línea) → frase (normal)
-ROLE = L(es="Filósofo de la tecnología & Builder",
-         en="Philosopher of Technology & Builder")
+ROLE = L(es="Filósofo de la tecnología, arquitecto de sistemas & Builder",
+         en="Philosopher of Technology, Systems Architect & Builder")
 
 DEGREE = L(es="Graduado en Filosofía", en="BA in Philosophy")
 
@@ -147,53 +150,6 @@ ABOUT = [
     L(es="Ese tipo de impedimentos son los que trato de solventar cuando diseño una solución; el proceso para llegar a ella es lo que más me motiva, pues **disfruto aprendiendo, explorando todo lo que desconozco** y me encanta mejorar lo que ya sé. Eso es justo lo que me guía en la vida. La programación, la IA y la automatización son otro modo que he encontrado para trasladar mis ideas a la realidad; al mismo tiempo, me han dado una actividad placentera en la que puedo pasar muchas horas concentrado.",
       en="Those kinds of obstacles are exactly what I try to solve when I design something; the process of getting there is what motivates me most, since **I love learning, exploring what I don't yet know**, and getting better at what I already know. That's what guides me in life. Programming, AI, and automation are another way I've found to turn my ideas into reality, and at the same time, they've given me an activity I genuinely enjoy, one I can lose many focused hours in."),
 ]
-
-COLS = L(es=('Herramienta', 'Qué hace'), en=('Tool', 'What it does'))
-# Espacios duros a cada lado de la cabecera: GitHub dimensiona cada tabla por su contenido, y así la 1.ª columna mide
-# lo mismo en todas y no se parten los nombres. Con el icono sobre el nombre queda en ≈ 164 px (ES) / 161 px (EN) con
-# Inter y 151–154 px con Roboto.
-COL_PAD = L(es="&nbsp;" * 7, en="&nbsp;" * 14)
-
-# Guion blando (&shy;): sin él, una palabra larga ensancha la columna de texto y la tabla se desplaza en horizontal en
-# móvil. Criterio: palabras con su puntuación («AutoHotkey.» mide 81 px) de > ~78 px en Inter 14 px; a 360 px la columna
-# admite ≈ 88 px en ES y 91 px en EN. Se parten hacia el centro (cada trozo + el guion, < ~70 px). El guion se dibuja
-# solo si la palabra se parte al final de línea, aunque quepa entera en la siguiente. Si una tabla se desplaza en
-# horizontal en el móvil, añade aquí la palabra que la ensancha.
-SOFT_HYPHEN = {
-    "acumulados": "acumu&shy;lados",
-    "AutoHotkey": "Auto&shy;Hotkey",
-    "configuración": "configura&shy;ción",
-    "confirmación": "confir&shy;mación",
-    "confirmation": "confir&shy;mation",
-    "contraseñas": "contra&shy;señas",
-    "dependencias": "depen&shy;dencias",
-    "dependencies": "depen&shy;dencies",
-    "documentados": "documen&shy;tados",
-    "documented": "docu&shy;mented",
-    "extensiones": "exten&shy;siones",
-    "incrementales": "incre&shy;mentales",
-    "independent": "indepen&shy;dent",
-    "independientes": "indepen&shy;dientes",
-    "manipulados": "mani&shy;pulados",
-    "marcadores": "marca&shy;dores",
-    "metapaquetes": "meta&shy;paquetes",
-    "microphone": "micro&shy;phone",
-    "navegadores": "navega&shy;dores",
-    "preinstalado": "preinsta&shy;lado",
-    "preinstalled": "pre&shy;installed",
-    "programadas": "progra&shy;madas",
-    "Randomizes": "Random&shy;izes",
-    "recuperación": "recupe&shy;ración",
-    "snapshots": "snap&shy;shots",
-    "sobrescribe": "sobres&shy;cribe",
-    "WireGuard": "Wire&shy;Guard",
-}
-
-
-def soft(s):
-    for word, hyphenated in SOFT_HYPHEN.items():
-        s = s.replace(word, hyphenated)
-    return s
 
 # cat(icono de categoría, título, [herramientas]);  tool(repo, icono, es=, en=, name=); `icono` puede ser una tupla
 CATEGORIES = [
@@ -243,8 +199,8 @@ CATEGORIES = [
     ]),
     cat("development", L(es="Desarrollo", en="Development"), [
         tool("LinuxMint-Scripter", ("linuxmint-scripter", "linux-scripter"),
-             es="Web de un solo archivo para generar y auditar scripts de Bash o Python con IA, con tu propia clave de API y sin servidor intermedio.",
-             en="Single-file web app to generate and audit Bash or Python scripts with AI — your own API key, no middleman server."),
+             es="Taller de scripts con IA en un solo archivo HTML, para Linux Mint y otras distros: escribe, audita, explica y despliega en 13 lenguajes y HTML, con un modelo local o tu clave de API, y nunca ejecuta tus scripts. Trae plan agéntico, skills, workflows y control por agentes. Forma equipo con Bitácora Dev, que guarda la memoria de cada proyecto, y con Scriptya, que instala y lanza lo que escribes.",
+             en="AI script workshop in a single HTML file, for Linux Mint and other distros: write, audit, explain, and deploy in 13 languages plus HTML, with a local model or your own API key, and never runs your scripts. Comes with an agentic plan, skills, workflows, and agent control. Teams up with Dev Log, which holds each project's memory, and with Scriptya, which installs and launches what you write."),
         tool("Bitacora-Dev", "devlog",
              es="Registra el porqué de cada cambio —versiones, decisiones, notas, pendientes y reversiones que conservan el historial— en un único archivo HTML, local y sin instalar. Una IA opcional, local o en la nube, analiza el historial y maneja todo el programa; un agente puede controlarlo por API.",
              en="Records the why behind every change — versions, decisions, notes, pending tasks, and reverts that keep history — in a single local HTML file, nothing to install. An optional AI, local or cloud, analyzes the history and operates the whole app; an agent can control it through its API.",
@@ -252,13 +208,44 @@ CATEGORIES = [
     ]),
     cat("automation", L(es="Automatización e integración", en="Automation & integration"), [
         tool("Scriptya", "scriptya",
-             es="Convierte cualquier script en una app con icono propio e integración en el menú de Cinnamon o el escritorio.",
-             en="Turns any script into an app with its own icon and integration into the Cinnamon menu or desktop."),
+             es="Menú y lanzador para tus scripts: respeta tus carpetas, los busca y ejecuta, y convierte cualquiera en una app con icono propio en el menú de Cinnamon o el escritorio. Compatible con 21 lenguajes, de Bash y Python a Rust, C++ o Java; se integra con Nemo y está preparado para agentes de IA. Recibe los scripts de LinuxMint Scripter y convierte en apps tanto a este como a Bitácora Dev.",
+             en="Menu and launcher for your scripts: keeps your folder structure, finds and runs them, and turns any of them into an app with its own icon in the Cinnamon menu or on the desktop. Supports 21 languages, from Bash and Python to Rust, C++, and Java; integrates with Nemo and is ready for AI agents. Receives your scripts from LinuxMint Scripter and turns both it and Dev Log into apps."),
         tool("Mi-Lanzador", "mi-lanzador",
              es="Encadena pasos que abren programas, webs o comandos, colocan ventanas y simulan clics y teclas —como una macro de AutoHotkey—. Cada acción es un acceso directo que la ejecuta con un clic, sin abrir la ventana. Permite probar cada paso antes de guardarlo y escribe sus datos de forma atómica.",
              en="Chains steps that open programs, web pages, or commands, arrange windows, and simulate clicks and keys — like an AutoHotkey macro. Each action is a shortcut that runs it with one click, without opening the window. Lets you test each step before saving it and writes its data atomically."),
     ]),
 ]
+
+# Tarjeta al final de las herramientas: `tail -f` a la espera de la siguiente. La genera soon_svg().
+SOON = L(es="Más herramientas pronto", en="More tools coming soon")
+SOON_CMD = L(es="tail -f herramientas.log", en="tail -f tools.log")
+
+
+def soon_svg(lang):
+    """Hueco de icono vacío para la próxima herramienta, con el titular «pronto» escrito en la terminal."""
+    head, amber, size, cw = SOON[lang], termcard.AMBER, 16, termcard.CW * 16 / 14
+    x, y, bold = 70, 94, ' font-weight="700"'
+    end = x + len(head) * cw   # donde acaba el titular y empiezan los puntos
+    typing = termcard.Typing(cycle=14)
+    body = [
+        typing.command(56, "~", SOON_CMD[lang]),
+        f'<rect x="20" y="70" width="36" height="36" rx="8" fill="none" stroke="{amber}" stroke-width="1.5" stroke-dasharray="5 4"/>',
+        f'<path d="M38 80v16M30 88h16" stroke="{amber}" stroke-width="2" stroke-linecap="round"/>',
+        termcard.text(x, y, head, amber, size, bold),
+        *(termcard.text(end + i * cw, y, ".", amber, size, f'{bold} class="dot d{i}"') for i in range(3)),
+        f'<g class="walk">{termcard.cursor(end + 3 * cw + 4, y, amber)}</g>',  # el cursor avanza con los puntos
+    ]
+    typing.show(18, 68, 40, 40)                                                    # hueco
+    typing.show(x - 0.5, y - 16, end - x + 0.5, 22, len(head), len(head) * 0.045)  # titular
+    typing.show(end, y - 16, 3 * cw + 16, 22)                                      # puntos y cursor
+    css = ".dot { animation: 2.4s step-end infinite }\n    "
+    css += "\n    ".join(f".d{i} {{ animation-name: d{i} }} @keyframes d{i} {{ 0% {{ opacity: 0 }} {25 * (i + 1)}% {{ opacity: 1 }} }}"
+                        for i in range(3))
+    walk = " ".join(f"{25 * i}% {{ transform: translateX({(i - 3) * cw:g}px) }}" for i in range(4))
+    css += f"\n    .walk {{ animation: walk 2.4s step-end infinite }} @keyframes walk {{ {walk} }}"
+    css += "\n    @media (prefers-reduced-motion: reduce) { .dot, .walk { animation: none } }"
+    return termcard.svg(122, f"{head}...", f"{termcard.USER}: ~", "\n  ".join(body), typing, css)
+
 
 # Capturas destacadas, en una fila bajo el título de herramientas: (repo, archivo en assets/screens/, alt).
 # Todas con la misma altura; el ancho sale del PNG. La suma de anchos debe quedar por debajo de ~815 px (GitHub da
@@ -283,12 +270,24 @@ def badge(alt, text, color, logo=None, logo_color="white"):
 
 # Una fila (un <p align="center">) por grupo. Para añadir o quitar una etiqueta, toca solo su línea.
 STACK = [
-    [   # lenguajes
+    [   # lenguajes (dos filas para que no se partan solas)
         badge("Bash", "Bash", "4EAA25", "gnubash"),
         badge("Python", "Python", "3776AB", "python"),
+        badge("JavaScript", "JavaScript", "F7DF1E", "javascript", "black"),
+        badge("TypeScript", "TypeScript", "3178C6", "typescript"),
         badge("HTML5", "HTML5", "E34F26", "html5"),
         badge("CSS3", "CSS3", "1572B6", "css"),
-        badge("JavaScript", "JavaScript", "F7DF1E", "javascript", "black"),
+    ],
+    [
+        badge("Go", "Go", "00ADD8", "go"),
+        badge("Rust", "Rust", "B7410E", "rust"),
+        badge("C", "C", "A8B9CC", "c", "black"),
+        badge("C++", "C++", "00599C", "cplusplus"),
+        badge("Java", "Java", "ED8B00", "openjdk"),
+        badge("PHP", "PHP", "777BB4", "php"),
+        badge("Perl", "Perl", "0073A1", "perl"),
+        badge("Ruby", "Ruby", "CC342D", "ruby"),
+        badge("Lua", "Lua", "000080", "lua"),
     ],
     [   # Linux y escritorio
         badge("Linux", "Linux", "FCC624", "linux", "black"),
@@ -308,12 +307,8 @@ STACK = [
     ],
 ]
 
-STATS = [
-    ("https://github-stats-extended.vercel.app/api?username=filonux&show_icons=true&hide_border=true&bg_color=0D1117&title_color=7EE787&icon_color=E3B341&text_color=C9D1D9",
-     L(es="Estadísticas de GitHub de filonux", en="filonux's GitHub stats")),
-    ("https://github-stats-extended.vercel.app/api/top-langs/?username=filonux&layout=compact&hide_border=true&bg_color=0D1117&title_color=7EE787&text_color=C9D1D9",
-     L(es="Lenguajes más usados por filonux", en="filonux's most used languages")),
-]
+# Tarjetas «./estadisticas.sh»: las genera scripts/stats.py y las renueva .github/workflows/stats.yml.
+STATS_ALT = L(es="Estadísticas de GitHub de filonux", en="filonux's GitHub stats")
 
 CONTACT = L(es="Abierto a roles como `AI Product Engineer`, `Founding AI Engineer` y afines — impacto social de la tecnología, construcción de producto o interacción humano-IA — además de colaboraciones.\n\nMás allá de estos cargos, estoy abierto a **cualquier rol que implique resolver problemas con tecnología**.\n\n**Busco aliados para mi futura startup** de privacidad, seguridad, IA, automatización y herramientas. Si entiendes mi trabajo y las ideas que hay detrás de mis proyectos, escríbeme por correo o por Session: de tú a tú, sin CV ni formularios, hablamos.",
       en="Open to roles like `AI Product Engineer`, `Founding AI Engineer`, and similar — tech's social impact, product building, or human-AI interaction — plus collabs.\n\nBeyond these titles, I'm open to **any role that involves solving problems with technology**.\n\n**I'm looking for allies for my future startup** in privacy, security, AI, automation, and tools. If you understand my work and the ideas behind my projects, write to me by email or Session: one-on-one, no CVs, no forms, we just talk.")
@@ -401,6 +396,17 @@ def page_contact(lang):
 PROMPT = "```\nfilonux@nix:~$ _\n```"
 
 
+def tool_table(tools, lang):
+    """Una ficha por fila: icono y nombre arriba, descripción debajo. Con una sola columna el texto usa todo el ancho
+    también en el móvil (con dos quedaba en ~80 px a 360 px). Sin líneas en blanco: cortarían el bloque HTML."""
+    rows = []
+    for x in tools:
+        name = x["name"][lang] if isinstance(x["name"], dict) else x["name"]
+        rows.append(f'<tr><td>\n<a href="https://github.com/filonux/{x["repo"]}">{tool_icon(x["icon"])} '
+                    f'<strong>{esc(name)}</strong></a><br>\n{inline(x[lang])}\n</td></tr>')
+    return "<table>\n" + "\n".join(rows) + "\n</table>"
+
+
 # ── RENDER ────────────────────────────────────────────────────────────────────
 
 def render(lang):
@@ -423,13 +429,12 @@ def render(lang):
     for c in CATEGORIES:
         icon = img(f"./assets/icons/{c['icon']}.svg", width=22, height=22, align="absmiddle")
         b.append(f"### {icon} {t(c['title'])}")
-        head = t(COLS)
-        rows = [f'| [{tool_icon(x["icon"])}<br>**{t(x["name"])}**](https://github.com/filonux/{x["repo"]}) | {soft(x[lang])} |'
-                for x in c["tools"]]
-        b.append("\n".join([f"| {t(COL_PAD)}{head[0]}{t(COL_PAD)} | {head[1]} |", "|:---:|:---|", *rows]))
+        b.append(tool_table(c["tools"], lang))
+
+    b.append(center([img(f"./assets/soon-{lang}.svg", f"{SOON[lang]}...", width=BANNER_WIDTH)]))
 
     b += [h2("stack"), *(center(img(u, a) for a, u in row) for row in STACK),
-          h2("stats"), center(img(u, t(a)) for u, a in STATS)]
+          h2("stats"), center([img(f"./assets/stats-{lang}.svg", t(STATS_ALT), width=BANNER_WIDTH)])]
     if donate:  # «./donar.sh», entre «stats» y «contact»; "" mientras direcciones.ini esté vacío
         d = donate.render(lang, marked=True, width=BANNER_WIDTH)
         if d:
@@ -458,12 +463,22 @@ def fill_page(lang):
         print("actualizado", PAGES[lang])
 
 
+def write_svg(name, svg):
+    """Escribe assets/<name> solo si la imagen cambia: así no se borran las credenciales C2PA que añaden las
+    herramientas de IA (ver donate.same_svg) ni aparecen archivos «modificados» sin estarlo."""
+    path = ROOT / "assets" / name
+    if donate and path.is_file() and donate.same_svg(path.read_text(encoding="utf-8"), svg):
+        return
+    path.write_text(svg, encoding="utf-8")
+    print("escrito", f"assets/{name}")
+
+
 def main():
     for lang, name in FILES.items():
         (ROOT / name).write_text(render(lang), encoding="utf-8")
         print("escrito", name)
-        (ROOT / "assets" / f"join-{lang}.svg").write_text(join_svg(lang), encoding="utf-8")
-        print("escrito", f"assets/join-{lang}.svg")
+        for asset, svg in (("join", join_svg), ("soon", soon_svg)):
+            write_svg(f"{asset}-{lang}.svg", svg(lang))
         fill_page(lang)
 
 
