@@ -1,0 +1,26 @@
+name: stats
+
+# Renueva las tarjetas de estadísticas (scripts/stats.py) y solo hace commit si cambian.
+on:
+  schedule:
+    - cron: "23 5 * * *"   # cada día, 05:23 UTC
+  workflow_dispatch:       # o a mano: Actions → stats → Run workflow
+
+permissions:
+  contents: write
+
+jobs:
+  stats:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 scripts/stats.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit si cambian
+        run: |
+          git add assets/stats-es.svg assets/stats-en.svg
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "stats: actualiza las tarjetas"
+          git push
